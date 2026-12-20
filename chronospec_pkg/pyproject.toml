@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chronospec"
+version = "0.4.0"
+description = "Donor-aware negative-binomial inference for cell-type specificity and longitudinal remodeling in single-cell atlases"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Jiangtao Sheng", email = "jtsheng@stu.edu.cn" },
+  { name = "Weiqiang Chen" }
+]
+keywords = ["single-cell", "snRNA-seq", "scverse", "anndata", "cell-type-specificity", "empirical-bayes", "longitudinal"]
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "pandas>=2.0",
+  "anndata>=0.10",
+  "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.0", "tomli>=2.0; python_version < '3.11'"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

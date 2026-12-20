@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.preflight*
+gate_config.yaml
+MEMORY.md
+session-log.md
