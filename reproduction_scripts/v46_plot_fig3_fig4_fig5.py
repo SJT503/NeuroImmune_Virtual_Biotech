@@ -1,5 +1,5 @@
 from gate import canary_gate
-"""Genome Biology (EPIC-unmix & BLEND minimalist) Figures 3, 4, and 5 for ChronoSpec v4.3."""
+"""Cell Systems (174 mm double-column, uppercase A-F) Figures 3, 4, and 5 for ChronoSpec v4.6."""
 import sys
 sys.dont_write_bytecode = True
 import os
@@ -27,20 +27,20 @@ from matplotlib import patheffects as pe
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import chronospec as cs
 import v40_01_resweep_all_12_cohorts as sw
-from visual_tokens_v43 import (
+from visual_tokens_v46 import (
     W_PT, INK, MUTED, SLATE, SLATE_LIGHT, GRID, STRIP_BG, PALE_TEAL, PALE_CORAL, PALE_BLUE,
     TEAL, TEAL_FILL, CORAL, CORAL_FILL, BLUE, BLUE_FILL, PURPLE, PURPLE_FILL, AMBER, AMBER_FILL,
     MECH_EVENTS, MECH_TITLES, MECH_STROKES, MECH_FILLS,
     CM_SEQ_TEAL,
     make_canvas, pt_rect, style_framed_ax, add_facet_strip, fig_text, panel_tag,
-    style_violin_parts, box_props, assert_zero_element_overlap, check_geometry_v43,
+    style_violin_parts, box_props, assert_zero_element_overlap, check_geometry_v46,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 T = ROOT / "tables"
 D = ROOT / "data" / "stage0_tensors"
 CACHE_DIR = ROOT / "scratch" / "v42_plot_cache"
-OUT = ROOT / "figures_v43"
+OUT = ROOT / "figures_v46"
 
 STEMS = {
     3: "Fig3_CrossSpecies_ABI_FourWay_Remodeling_and_Swaps",
@@ -161,6 +161,8 @@ def compute_donor_projection(study: pd.DataFrame):
     pb = ad.read_h5ad(D / "GSE247339_pseudobulk.h5ad")
     o = pb.obs
     o["nat_phase"] = o.time.astype(str) + "_" + o.condition.astype(str)
+    purity_247 = sw.markers(pb, "GSE247339", sw.regions("GSE247339", o))
+    assert min(v["region"]["minimum"] for v in purity_247.values()) >= 3.0, "PURITY FAIL on GSE247339_pseudobulk.h5ad"
     counts = pb.layers["counts"]
     o_hip = o[(o.region == "Hippocampus") & (o.time == "21d")]
     result = {}
@@ -206,7 +208,7 @@ def build_fig3(master):
     _gs_meta = GridSpec(3, 2, figure=fig, width_ratios=[1.2, 1.0], height_ratios=[1.35, 1.15, 0.95])
 
     # ── Panel a: De-cluttered 2D Shapley Phase Plane + Top & Right Marginal KDEs ──
-    panel_tag(fig, 8, 632, "a", f"Shapley remodeling phase plane ({len(subset):,} CNS pairs)")
+    panel_tag(fig, 8, 632, "A", f"Shapley remodeling phase plane ({len(subset):,} CNS pairs)")
     ax_3a = fig.add_axes(pt_rect(fig, 42, 426, 170, 150))
     ax_3a_t = fig.add_axes(pt_rect(fig, 42, 579, 170, 24))
     ax_3a_r = fig.add_axes(pt_rect(fig, 215, 426, 28, 150))
@@ -258,6 +260,8 @@ def build_fig3(master):
         txt_3a.append(t_obj)
         ldr_3a.append(((xe, ye), (x_end, y_end), sym))
 
+    t_dec = ax_3a.text(-2.38, 2.98, "Δτ = 0 axis", fontsize=6.15, fontweight="bold", color=CORAL, ha="left", va="center", zorder=7, path_effects=halo)
+    txt_3a.append(t_dec)
     tks = [-0.5, -0.1, 0.0, 0.1, 0.5]
     tk_lbl = ["−0.5", "−0.1", "0", "0.1", "0.5"]
     ax_3a.set_xlim(-bnd, bnd)
@@ -305,11 +309,12 @@ def build_fig3(master):
     fig_text(fig, 162, 615, "$D_{JS}$", size=6.5, color=MUTED, ha="right")
 
     # ── Panel b: Framed Scalar vs Vector Lineage-Swap Discovery Capsules ──
-    panel_tag(fig, 264, 632, "b", "Scalar vs vector test on lineage swaps")
+    panel_tag(fig, 264, 632, "B", "Scalar vs vector test on lineage swaps")
     ax_3b = fig.add_axes(pt_rect(fig, 326, 426, 176, 190))
     style_framed_ax(ax_3b, framed=True, grid="x")
     sw_order = ["Dapp1", "DAPP1", "S1pr3", "Gbp2", "Tnfrsf12a", "S100a10", "RUNX1", "PLAUR"]
     ax_3b.axvline(-np.log10(0.05), ls="--", lw=0.8, color=CORAL, zorder=2)
+    ax_3b.text(-np.log10(0.05) + 0.18, -0.74, "q = 0.05", fontsize=6.0, fontweight="bold", color=CORAL, ha="left", va="center")
     y_labels_b = []
     for i, sym in enumerate(sw_order):
         r = ex[sym]
@@ -325,7 +330,7 @@ def build_fig3(master):
         ax_3b.text(a1 + 0.28, i, handoff, va="center", fontsize=6.4, color=c_strk,
                    fontweight="bold" if i < 2 else "normal")
         sp_tag = "Mm" if r.species == "Mouse" else "Hs"
-        y_labels_b.append(f"{sym} ({sp_tag})")
+        y_labels_b.append(rf"$\it{{{sym}}}$ ({sp_tag})")
     ax_3b.set_ylim(len(sw_order) - 0.5, -1.02)
     ax_3b.set_xlim(-0.4, 12.6)
     ax_3b.set_xticks([0, 2, 4, 6, 8, 10])
@@ -338,13 +343,13 @@ def build_fig3(master):
     ax_3b.legend(loc="upper right", ncol=2, fontsize=6.3, columnspacing=0.6, handletextpad=0.25)
 
     # ── Panel c: 4-Facet Donor-Adjusted 9-Lineage Trajectories (Shared Clean Legend) ──
-    panel_tag(fig, 8, 392, "c", "Donor-adjusted nine-lineage expression trajectories")
+    panel_tag(fig, 8, 392, "C", "Donor-adjusted nine-lineage expression trajectories")
     lin_order = ["Resident_MG", "Neutrophils", "Infiltrating_MonoMac", "ASC", "VASC", "NEU", "ODC", "OPC", "EPEN"]
     c_specs = [
-        ("Dapp1", "Dapp1 (Mouse 7 d)", "#DCEEEB"),
-        ("DAPP1", "DAPP1 (Human 84–192 h)", "#DCEEEB"),
-        ("S1pr3", "S1pr3 (Mouse 24 h)", STRIP_BG),
-        ("C3", "C3 (Human 84–192 h)", STRIP_BG),
+        ("Dapp1", r"$\it{Dapp1}$ (Mouse 7 d)", "#DCEEEB"),
+        ("DAPP1", r"$\it{DAPP1}$ (Human 84–192 h)", "#DCEEEB"),
+        ("S1pr3", r"$\it{S1pr3}$ (Mouse 24 h)", STRIP_BG),
+        ("C3", r"$\it{C3}$ (Human 84–192 h)", STRIP_BG),
     ]
     cx_origins = [72, 182, 292, 402]
     for idx_c, (sym, st_title, st_bg) in enumerate(c_specs):
@@ -378,7 +383,7 @@ def build_fig3(master):
     fig_text(fig, 287, 189, "Donor-adjusted expression rate (CPM, log scale)", size=7.8, color=INK, ha="center")
 
     # ── Panel d: Conserved Cross-Species Mechanism Concordance (De-cluttered) ──
-    panel_tag(fig, 8, 166, "d", "Conserved human–mouse remodeling")
+    panel_tag(fig, 8, 166, "D", "Conserved human–mouse remodeling")
     ax_3d = fig.add_axes(pt_rect(fig, 88, 34, 152, 114))
     style_framed_ax(ax_3d, framed=True, grid="x")
     for i, (full_n, filt_n) in enumerate(both[:, 1:].T):
@@ -400,7 +405,7 @@ def build_fig3(master):
     x_h = donors.ectopic_neuronal_isg_spillover.to_numpy()
     y_h = donors.glial_reactive_score.to_numpy()
     rho_h, p_h = stats.spearmanr(x_h, y_h)
-    panel_tag(fig, 256, 166, "e", "Human neuronal spillover & glial reactivity (n = 15)")
+    panel_tag(fig, 256, 166, "E", "Human neuronal spillover & glial reactivity (n = 15)")
     ax_3e = fig.add_axes(pt_rect(fig, 290, 34, 212, 114))
     style_framed_ax(ax_3e, framed=True, grid="both")
     sl, ic = np.polyfit(x_h, y_h, 1)
@@ -442,18 +447,20 @@ def build_fig4(master):
     scores = compute_donor_projection(study)
     placebo = pd.read_csv(D / "gate_g3_placebo_null_800trials.csv")
     assert len(placebo) == 800
+    sri_meta = json.loads((D / "v40_p2_3_loco_sri_bbb_summary.json").read_text(encoding="utf-8"))
+    p_null_sri = float(sri_meta["placebo_calibration"]["sri_perp"]["P"])
 
     fig = make_canvas(602.0)
     _gs_meta = GridSpec(3, 2, figure=fig, width_ratios=[1.0, 1.15], height_ratios=[0.95, 1.35, 1.0])
 
     # ── Panel a: Framed Raincloud Null Calibration Across 800 Placebo Trials ──
-    panel_tag(fig, 8, 588, "a", "Inert-placebo calibration across 800 simulated null trials")
+    panel_tag(fig, 8, 588, "A", "Inert-placebo calibration across 800 simulated null trials")
     ax_4a = fig.add_axes(pt_rect(fig, 108, 466, 394, 106))
     style_framed_ax(ax_4a, framed=True, grid="x")
     ax_4a.axvline(0.0, color=INK, ls="--", lw=0.8, zorder=3)
     rc_specs = [
         ("naive_shared_vehicle_sri", "Naive shared-vehicle\nSRI", CORAL, CORAL_FILL, 1.0, ""),
-        ("chronospec_split_vehicle_sri_perp", "ChronoSpec split-vehicle\northogonal SRI", TEAL, TEAL_FILL, 0.0, ", P = 0.602"),
+        ("chronospec_split_vehicle_sri_perp", "ChronoSpec split-vehicle\northogonal SRI", TEAL, TEAL_FILL, 0.0, f", P = {p_null_sri:.3f}"),
     ]
     for col_k, y_lbl, c_strk, c_fill, y_pos, p_suf in rc_specs:
         v = placebo[col_k].to_numpy()
@@ -478,7 +485,7 @@ def build_fig4(master):
     ax_4a.set_xlabel("State reversal index under inert placebo", labelpad=2.5)
 
     # ── Panel b: 3-Facet In Vivo Perturbation Forest-Capsule Panorama (Clean Legends & Band) ──
-    panel_tag(fig, 8, 434, "b", "Lineage & whole-tissue state reversal across three in vivo TBI interventions")
+    panel_tag(fig, 8, 434, "B", "Lineage & whole-tissue state reversal across three in vivo TBI interventions")
     lineages_b = ["Whole_tissue", *list(LIN_NAMES)[:7]]
     studies = [
         ("T4", "Levothyroxine (21 d)", [("Hippocampus", "21d"), ("Cortex", "21d")], "#DCEEEB"),
@@ -521,7 +528,7 @@ def build_fig4(master):
     fig_text(fig, 289, 215, r"Split-vehicle orthogonal state reversal index ($SRI_\perp$)", size=7.8, color=INK, ha="center")
 
     # ── Panel c: Framed Exact Two-Sided Permutation Floor Heatmap ──
-    panel_tag(fig, 8, 192, "c", "Exact permutation P-value floor")
+    panel_tag(fig, 8, 192, "C", "Exact permutation P-value floor")
     ns = np.arange(2, 7)
     prob = np.array([[1.0 / math.comb(int(v + d), int(v)) for v in ns] for d in ns])
     footprints = set(zip(data.n_veh, data.n_drug))
@@ -549,9 +556,11 @@ def build_fig4(master):
     ax_4c.set_yticks(ns)
     ax_4c.set_xlabel("Vehicle donors ($n_V$)", labelpad=2.5)
     ax_4c.set_ylabel("Treated donors ($n_T$)", labelpad=2.5)
+    fig_text(fig, 44, 178, "Outlined cell: realized design", size=5.95, color=INK, weight="bold")
+    fig_text(fig, 218, 178, "Coral line: P ≤ 0.05", size=5.95, color=CORAL, weight="bold", ha="right")
 
     # ── Panel d: Hippocampal Donor-Level Sham-to-Injury Projection (External Top Legend) ──
-    panel_tag(fig, 240, 192, "d", "Hippocampal donor states under levothyroxine (21 d)")
+    panel_tag(fig, 240, 192, "D", "Hippocampal donor states under levothyroxine (21 d)")
     ax_4d = fig.add_axes(pt_rect(fig, 294, 34, 208, 126))
     style_framed_ax(ax_4d, framed=True, grid="both")
     ax_4d.axvline(0.0, ls="--", lw=0.75, color=BLUE, zorder=1)
@@ -592,17 +601,19 @@ def build_fig5(master):
     _gs_meta = GridSpec(3, 2, figure=fig, width_ratios=[1.0, 1.25], height_ratios=[1.05, 1.25, 0.95])
 
     # ── Panel a: Authentic Empirical Out-of-Fold Precision–Recall Curves ──
-    panel_tag(fig, 8, 584, "a", "Out-of-fold CNS target precision–recall")
+    panel_tag(fig, 8, 584, "A", "Cross-validated CNS target precision–recall")
     ax_5a = fig.add_axes(pt_rect(fig, 38, 440, 184, 126))
     style_framed_ax(ax_5a, framed=True, grid="both")
     prev = float(pr_npz["prevalence"][0])
+    lr_auprc = bench[bench.classifier == "L2_LogReg"].set_index("f_idx")["auprc"]
     pr_models = [
-        ("F5", "+ ChronoSpec (0.320)", TEAL, "-", 1.55),
-        ("F6", "Full combined (0.320)", BLUE, "--", 1.1),
-        ("F3", "+ DE, hub & pathway (0.287)", AMBER, "-.", 1.0),
-        ("F4", "+ edgeR dynamic τ (0.276)", CORAL, ":", 1.05),
-        ("F1", "+ Static Yanai τ (0.275)", PURPLE, "--", 0.9),
-        ("F0", "Static covariates (0.268)", SLATE, "-", 0.95),
+        ("F5", f"+ ChronoSpec ({lr_auprc.loc[5]:.3f})", TEAL, "-", 1.55),
+        ("F6", f"Full combined ({lr_auprc.loc[6]:.3f})", BLUE, "--", 1.1),
+        ("F3", f"+ DE, hub & pathway ({lr_auprc.loc[3]:.3f})", AMBER, "-.", 1.0),
+        ("F4", f"+ edgeR dynamic τ ({lr_auprc.loc[4]:.3f})", CORAL, ":", 1.05),
+        ("F2", f"+ sc seismic ({lr_auprc.loc[2]:.3f})", "#4D7C2B", "-.", 0.92),
+        ("F0", f"Static covariates ({lr_auprc.loc[0]:.3f})", SLATE, "-", 0.95),
+        ("F1", f"+ Static Yanai τ ({lr_auprc.loc[1]:.3f})", PURPLE, "--", 0.9),
     ]
     for idx_m, (fc, m_lbl, m_col, m_ls, m_lw) in enumerate(pr_models):
         rec_v = pr_npz[f"pr_rec_{fc}"]
@@ -619,11 +630,11 @@ def build_fig5(master):
     ax_5a.set_xticks([0.0, 0.25, 0.50, 0.75, 1.0])
     ax_5a.set_yticks([0.2, 0.3, 0.4, 0.5, 0.6, 0.7])
     ax_5a.set_xlabel("Clinical target recall", labelpad=2.5)
-    ax_5a.set_ylabel("Precision (out-of-fold CV)", labelpad=2.5)
+    ax_5a.set_ylabel("Precision (cross-validated)", labelpad=2.5)
     ax_5a.legend(loc="upper right", fontsize=6.05, handlelength=1.35, labelspacing=0.18, borderaxespad=0.25)
 
     # ── Panel b: 3-Facet Matched Classifier Benchmark (95% CI Ribbon Capsules) ──
-    panel_tag(fig, 236, 584, "b", "Matched three-classifier benchmark")
+    panel_tag(fig, 236, 584, "B", "Matched three-classifier benchmark")
     f_sets = [
         "Static covar.", "+ Static Yanai τ", "+ sc seismic",
         "+ DE/hub/path.", "+ edgeR dyn. τ", "+ ChronoSpec", "Full combined",
@@ -654,10 +665,10 @@ def build_fig5(master):
         if j_c == 0:
             ax_b5.get_yticklabels()[5].set_color(TEAL)
             ax_b5.get_yticklabels()[5].set_fontweight("bold")
-    fig_text(fig, 397, 422, "Out-of-fold AUPRC (95% family-bootstrap CI)", size=7.4, color=INK, ha="center")
+    fig_text(fig, 397, 422, "Cross-validated AUPRC (95% family-bootstrap CI)", size=7.3, color=INK, ha="center")
 
     # ── Panel c: EPIC-unmix-Style Paired Family-Bootstrap ΔAUPRC Violins ──
-    panel_tag(fig, 8, 400, "c", "Paired family-bootstrap ΔAUPRC (1,000 resamples)")
+    panel_tag(fig, 8, 400, "C", "Paired family-bootstrap ΔAUPRC (1,000 resamples)")
     ax_5c = fig.add_axes(pt_rect(fig, 40, 218, 182, 162))
     style_framed_ax(ax_5c, framed=True, grid="y")
     ax_5c.axhline(0.0, color=INK, ls="--", lw=0.75, zorder=2)
@@ -690,7 +701,7 @@ def build_fig5(master):
     ledger["short"] = ledger.compound.str.split(" (", regex=False).str[0]
     verify = cs.tl.chronobbb_sensitivity(ledger.tau_post_min, ledger.tau_post_max, ledger.cns_mpo_score_6)
     np.testing.assert_array_equal(verify["sensitive"], ledger.partition_sensitive_flag)
-    panel_tag(fig, 236, 400, "d", "Chrono-BBB compound triage plane (14 compounds)")
+    panel_tag(fig, 236, 400, "D", "Chrono-BBB compound triage plane (14 compounds)")
     ax_5d = fig.add_axes(pt_rect(fig, 268, 218, 234, 150))
     style_framed_ax(ax_5d, framed=True, grid="both")
     ax_5d.fill_between([0.0, 3.0], 0.60, 1.20, color=PALE_BLUE, alpha=0.60, lw=0, zorder=0)
@@ -769,7 +780,7 @@ def build_fig5(master):
     )
 
     # ── Panel e: Cross-Species FOLH1 Oligodendroglial Trajectory (External Legend, De-cluttered) ──
-    panel_tag(fig, 8, 186, "e", "FOLH1 oligodendroglial specificity across cohorts")
+    panel_tag(fig, 8, 186, "E", r"$\it{FOLH1}$ oligodendroglial specificity across cohorts")
     targets = pd.read_csv(T / "v40_Table1_Target_ChronoBBB_Exemplars.csv")
     targets = targets[(targets.target_gene == "FOLH1") & (targets.compound == "2-PMPA")]
     fol_groups = [
@@ -804,7 +815,7 @@ def build_fig5(master):
     v_col = "v40_Murine_MinTau_0_21d_NBEB"
     rows_tr = [trials.loc[trials.Scientific_Translational_Failure == k, v_col].to_numpy() for k in (1, 0)]
     mwu_p = float(stats.mannwhitneyu(*rows_tr, alternative="two-sided").pvalue)
-    panel_tag(fig, 258, 186, "f", "Descriptive audit of 18 completed ABI drug trials")
+    panel_tag(fig, 258, 186, "F", "Descriptive audit of 18 completed ABI drug trials")
     ax_5f = fig.add_axes(pt_rect(fig, 314, 34, 188, 122))
     style_framed_ax(ax_5f, framed=True, grid="x")
     vp_5f = ax_5f.violinplot(rows_tr, positions=[1, 0], vert=False, widths=0.58, showextrema=False)
@@ -850,7 +861,7 @@ def main():
         stem = STEMS[fig_num]
         fig, coupled = builder(master)
         print(stem, end=" -> ")
-        check_geometry_v43(fig, coupled_axes=coupled)
+        check_geometry_v46(fig, coupled_axes=coupled)
         if not args.check:
             png, pdf = OUT / f"{stem}.png", OUT / f"{stem}.pdf"
             fig.savefig(png, dpi=600, pil_kwargs={"compress_level": 3})

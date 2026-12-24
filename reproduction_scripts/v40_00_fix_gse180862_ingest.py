@@ -6,7 +6,7 @@ from pathlib import Path
 import anndata as ad
 import numpy as np
 
-ROOT = Path(r"D:\AI工具\NeuroImmune_Virtual_Biotech\flagship_paper")
+ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"
 TENSOR_DIR = ROOT / "data" / "stage0_tensors"
 sys.path.insert(0, str(SCRIPTS_DIR))

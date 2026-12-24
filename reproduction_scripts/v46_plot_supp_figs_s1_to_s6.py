@@ -1,5 +1,5 @@
 from gate import canary_gate
-"""Genome Biology (EPIC-unmix & BLEND minimalist) Supplementary Figures S1 to S6 for ChronoSpec v4.3."""
+"""Cell Systems (174 mm double-column, uppercase A-D) Figures S1 to S6 for ChronoSpec v4.6."""
 import sys
 sys.dont_write_bytecode = True
 import argparse
@@ -18,20 +18,20 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm, Normalize
 from matplotlib.gridspec import GridSpec
 
-from visual_tokens_v43 import (
+from visual_tokens_v46 import (
     W_PT, INK, MUTED, SLATE, SLATE_LIGHT, GRID, STRIP_BG, PALE_TEAL, PALE_CORAL, PALE_BLUE,
     TEAL, TEAL_FILL, CORAL, CORAL_FILL, BLUE, BLUE_FILL, PURPLE, PURPLE_FILL, AMBER, AMBER_FILL,
     MECH_COLS, MECH_EVENTS, MECH_TITLES, MECH_STROKES, MECH_FILLS, MECH_MARKERS,
     CM_SEQ_TEAL, CM_SEQ_WARM, CM_DIV_BWR,
     make_canvas, pt_rect, style_framed_ax, add_facet_strip, fig_text, panel_tag,
-    style_violin_parts, box_props, assert_zero_element_overlap, check_geometry_v43,
+    style_violin_parts, box_props, assert_zero_element_overlap, check_geometry_v46,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 T = ROOT / "tables"
 D = ROOT / "data" / "stage0_tensors"
 CACHE_DIR = ROOT / "scratch" / "v42_plot_cache"
-OUT = ROOT / "figures_v43"
+OUT = ROOT / "figures_v46"
 
 STEMS = [
     "SuppFig1_PerRegion_Marker_Purity_and_Cohort_QC",
@@ -262,7 +262,7 @@ def build_supp_fig2():
                             CM_DIV_BWR, Normalize(90.0, 100.0), lambda v: f"{v:.1f}")
 
     # ── Panel c: 3-Facet Violin + Box + 9-Scenario Power & FDP ──
-    panel_tag(fig, 8, 350, "c", "Stratified lineage power and realized vector FDP at BH q < 0.05")
+    panel_tag(fig, 8, 350, "C", "Stratified power & realized vector FDP (q < 0.05)", right_note="Circle/Square/Triangle: D = 3/4/8 · Teal/Blue/Coral: φ = 0.05/0.20/0.50")
     codes_c = ["M7b", "M7a", "M4b", "M4d", "M4c", "M2c"]
     names_c = ["ChronoSpec vector", "ChronoSpec scalar", "edgeR-QLF blocked",
                "DESeq2 LRT blocked", "limma-voom blocked", "edgeR τ (VST)"]
@@ -348,7 +348,7 @@ def build_supp_fig3():
     ax_3a.legend(loc="upper right", ncol=3, fontsize=6.3, columnspacing=0.6)
 
     # ── Panel b: 2-Facet CNS Spillover Flux & Reactive Glial State (Shared External Legend Strip) ──
-    panel_tag(fig, 8, 390, "b", "Longitudinal spillover flux & reactive glial trajectories")
+    panel_tag(fig, 8, 390, "B", "Longitudinal spillover flux & reactive glial trajectories", right_note="Solid: astrocytes · Dashed: microglia")
     tags = ["GSE180862_Cortex", "GSE180862_Hippocampus", "GSE247339_Cortex",
             "GSE247339_Hippocampus", "GSE226207", "GSE269748_CCI", "GSE277487"]
     short_t = ["180862 ctx", "180862 hip", "247339 ctx", "247339 hip", "226207 SWI", "269748 CCI", "277487 STBI"]
@@ -467,7 +467,7 @@ def build_supp_fig4(master, atlas):
     rows26 = ["24 h mild CHI", "24 h contra. CCI", "24 h ipsi. CCI", "24 h CCI + shock", "7 d CCI", "6 mo CCI"]
     bx4 = [108, 209, 310, 411]
     for j_m, (mc, m_title, c_st, c_fl, mk_m) in enumerate(zip(MECH_COLS, MECH_TITLES, MECH_STROKES, MECH_FILLS, MECH_MARKERS)):
-        ax_b = fig.add_axes(pt_rect(fig, bx4[j_m], 210, 91, 122))
+        ax_b = fig.add_axes(pt_rect(fig, bx4[j_m], 214, 91, 118))
         style_framed_ax(ax_b, framed=True, grid="x")
         add_facet_strip(fig, ax_b, m_title, height_pt=11.5, bg=STRIP_BG, fg=c_st, fontsize=6.8)
         vals_m = sub26[mc].to_numpy()
@@ -479,6 +479,7 @@ def build_supp_fig4(master, atlas):
         ax_b.set_xticks([0, 2000, 4000], ["0", "2k", "4k"])
         ax_b.set_yticks(np.arange(6), rows26 if j_m == 0 else [""] * 6)
         ax_b.tick_params(labelsize=6.55, pad=1.8)
+    fig_text(fig, 304, 194, "Practically remodeled genes", size=7.2, color=INK, ha="center")
 
     # ── Panel c: Human-Mouse Overlap Sensitivity ──
     items = [master["conserved"][k]["n_overlap"] for k in ("mouse_sc_sn", "mouse_sc_sn_without_GSE269748")]
@@ -504,8 +505,8 @@ def build_supp_fig4(master, atlas):
     panel_tag(fig, 250, 178, "d", "Human bulk vs snRNA-seq concordance")
     ax_4d = fig.add_axes(pt_rect(fig, 286, 34, 212, 124))
     style_framed_ax(ax_4d, framed=True, grid="both")
-    ax_4d.scatter(bx_h[~pr_h], sy_h[~pr_h], s=1.0, color=SLATE_LIGHT, alpha=0.20, linewidths=0, zorder=2,
-                  label=f"All shared (15,551; ρ = {rho_all:.3f})")
+    ax_4d.scatter(bx_h[~pr_h], sy_h[~pr_h], s=1.0, color=SLATE_LIGHT, alpha=0.20, linewidths=0, zorder=2)
+    ax_4d.scatter([], [], s=14.0, color=SLATE_LIGHT, alpha=0.85, edgecolors="none", label=f"All shared (15,551; ρ = {rho_all:.3f})")
     ax_4d.scatter(bx_h[pr_h], sy_h[pr_h], s=7.5, color=TEAL, alpha=0.78, edgecolors="white", lw=0.25, zorder=4,
                   label=f"Remodeled (243; ρ = {rho_pr:.3f})")
     gx_d, gy_d = np.meshgrid(np.linspace(np.percentile(bx_h, 1), np.percentile(bx_h, 99), 36),
@@ -552,7 +553,7 @@ def build_supp_fig5():
     for j_c, (clf, c_lbl, c_st, c_fl, mk_c) in enumerate(zip(
         classifiers, clf_names, [TEAL, BLUE, PURPLE], [TEAL_FILL, BLUE_FILL, PURPLE_FILL], ["o", "s", "D"]
     )):
-        ax_a = fig.add_axes(pt_rect(fig, ax_x[j_c], 454, 122, 118))
+        ax_a = fig.add_axes(pt_rect(fig, ax_x[j_c], 458, 122, 114))
         style_framed_ax(ax_a, framed=True, grid="x")
         add_facet_strip(fig, ax_a, c_lbl, height_pt=11.5, bg="#DCEEEB" if j_c == 0 else STRIP_BG, fg=c_st if j_c == 0 else INK, fontsize=6.9)
         blk = q[q.classifier == clf].sort_values("code").reset_index(drop=True)
@@ -571,6 +572,7 @@ def build_supp_fig5():
         if j_c == 0:
             ax_a.get_yticklabels()[5].set_color(TEAL)
             ax_a.get_yticklabels()[5].set_fontweight("bold")
+    fig_text(fig, 299, 439, "Cross-validated AUPRC (95% family-bootstrap CI)", size=7.15, color=INK, ha="center")
 
     # ── Panel b: 2-Facet Standalone Single-Feature L2 Logistic Models ──
     panel_tag(fig, 8, 424, "b", "Standalone single-metric L2 logistic models")
@@ -583,7 +585,7 @@ def build_supp_fig5():
     roc_order = None
     for j_m, (met, m_title, x_lim, x_tks) in enumerate([
         ("directional_auroc", "Directional AUROC", (0.32, 0.66), [0.35, 0.45, 0.55, 0.65]),
-        ("auprc", "Out-of-fold AUPRC", (0.13, 0.28), [0.15, 0.20, 0.25]),
+        ("auprc", "Cross-validated AUPRC", (0.13, 0.28), [0.15, 0.20, 0.25]),
     ]):
         piv = singles.pivot(index="code", columns="benchmark_subset", values=met).loc[:, [pure, all11]]
         if j_m == 0:
@@ -623,7 +625,7 @@ def build_supp_fig5():
         edge = bench[(bench.benchmark_subset == subset_k) & (bench.code == "F4")].set_index("classifier")
         for k_m, (met, f_head, x_lim, x_tks) in enumerate([
             ("auroc", "Directional AUROC", (0.515, 0.835), [0.55, 0.65, 0.75]),
-            ("auprc", "Out-of-fold AUPRC", (0.185, 0.495), [0.20, 0.30, 0.40]),
+            ("auprc", "Cross-validated AUPRC", (0.185, 0.495), [0.20, 0.30, 0.40]),
         ]):
             ax_cd = fig.add_axes(pt_rect(fig, 84 + k_m * 218, y_ax, 198, 70))
             style_framed_ax(ax_cd, framed=True, grid="x")
@@ -677,7 +679,7 @@ def build_supp_fig6():
 
     # ── Panel a: ClinicalTrials.gov PRISMA Screening Disposition ──
     panel_tag(fig, 8, 674, "a", "ClinicalTrials.gov PRISMA screening disposition (230 registries)")
-    ax_6a = fig.add_axes(pt_rect(fig, 178, 586, 324, 74))
+    ax_6a = fig.add_axes(pt_rect(fig, 178, 590, 324, 70))
     style_framed_ax(ax_6a, framed=True, grid="x")
     disp_lbls = [
         "Devices, rehab. or non-molecular",
@@ -695,6 +697,7 @@ def build_supp_fig6():
     ax_6a.set_xticks([0, 50, 100, 150, 200])
     ax_6a.set_yticks(np.arange(4), disp_lbls)
     ax_6a.tick_params(axis="y", labelsize=6.65)
+    ax_6a.set_xlabel("ClinicalTrials.gov records", labelpad=2.0)
 
     # ── Panel b: EPIC-unmix-Style Violin + Box + Swarm for 18 Evaluable ABI Trials ──
     panel_tag(fig, 8, 554, "b", f"Evaluable ABI drug trials (n = 18; MWU P = {mwu_p:.2f})")
@@ -837,7 +840,7 @@ def main():
         stem = STEMS[i - 1]
         fig, coupled = builder(master, atlas) if i in (1, 4) else builder()
         print(stem, end=" -> ")
-        check_geometry_v43(fig, coupled_axes=coupled)
+        check_geometry_v46(fig, coupled_axes=coupled)
         if not args.check:
             png, pdf = OUT / f"{stem}.png", OUT / f"{stem}.pdf"
             fig.savefig(png, dpi=600, pil_kwargs={"compress_level": 3})

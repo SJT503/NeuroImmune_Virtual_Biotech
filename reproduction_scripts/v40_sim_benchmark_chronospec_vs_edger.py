@@ -23,7 +23,7 @@ RSCRIPT_EXE = r"C:\Program Files\R\R-4.5.3\bin\Rscript.exe"
 sys.path.insert(0, str(SCRIPTS_DIR))
 # Load the frozen v3.2 comparator directly from this project's archive.
 from zipimport import zipimporter
-legacy_src = str(ROOT / "manuscript/Additional_file_3_ChronoSpec_Software_v0.3.2.zip") + "/chronospec_pkg/src"
+legacy_src = str(ROOT / "manuscript/Data_S1_ChronoSpec_Software_v0.3.2.zip") + "/chronospec_pkg/src"
 zipimporter(legacy_src)  # fail closed if the archive is missing
 sys.path.insert(0, legacy_src)
 import chronospec as cs

@@ -1,5 +1,5 @@
 from gate import canary_gate
-"""Genome Biology (EPIC-unmix & BLEND aligned) Figures 1 and 2 for ChronoSpec v4.2."""
+"""Cell Systems (174 mm double-column, uppercase A-F) Figures 1 and 2 for ChronoSpec v4.6."""
 import sys
 sys.dont_write_bytecode = True
 import argparse
@@ -20,20 +20,21 @@ from matplotlib.gridspec import GridSpec
 from matplotlib.patches import Polygon, Rectangle
 from sklearn.metrics import precision_recall_curve
 
-from visual_tokens_v42 import (
+from visual_tokens_v46 import (
     W_PT, INK, MUTED, SLATE, SLATE_LIGHT, GRID, STRIP_BG, PALE_TEAL, PALE_CORAL, PALE_BLUE,
     TEAL, TEAL_FILL, CORAL, CORAL_FILL, BLUE, BLUE_FILL, PURPLE, PURPLE_FILL,
     AMBER, AMBER_FILL,
     MECH_COLS, MECH_TITLES, MECH_STROKES, MECH_FILLS, MECH_MARKERS,
     CM_SEQ_TEAL, CM_DIV_BWR, CM_DIV_TWC,
     make_canvas, pt_rect, style_framed_ax, add_facet_strip, fig_text, panel_tag,
-    style_violin_parts, box_props, add_sig_bracket, check_geometry_v42,
+    style_violin_parts, box_props, add_sig_bracket, assert_zero_element_overlap, check_geometry_v46,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLES = ROOT / "tables"
 CACHE_DIR = ROOT / "scratch" / "v42_plot_cache"
-OUT = ROOT / "figures_v42"
+PROV_SRC = ROOT / "figures_v42" / "cortex_provenance.json"
+OUT = ROOT / "figures_v46"
 CORTEX_CACHE = ROOT / "scratch" / "v40_fig2a_real_k26_cache.csv"
 SUMMARY_JSON = ROOT / "data" / "stage0_tensors" / "sim_v40_planted_deltatau_summary.json"
 
@@ -72,7 +73,11 @@ def load_fig1_inputs():
 
 
 def load_fig2_inputs():
-    prov = json.loads((OUT / "cortex_provenance.json").read_text(encoding="utf-8"))
+    OUT.mkdir(exist_ok=True, parents=True)
+    prov_dst = OUT / "cortex_provenance.json"
+    if not prov_dst.exists():
+        prov_dst.write_text(PROV_SRC.read_text(encoding="utf-8"), encoding="utf-8")
+    prov = json.loads(prov_dst.read_text(encoding="utf-8"))
     assert CORTEX_CACHE.exists() and file_sha(CORTEX_CACHE) == prov["sha256"]
     cortical = pd.read_csv(CORTEX_CACHE, float_precision="round_trip", keep_default_na=False)
     assert cortical.cs_delta.abs().max() <= 1e-12 and len(cortical) == 16833
@@ -95,19 +100,16 @@ def _draw_vec_arrow(ax, x0: float, y0: float, x1: float, y1: float, color: str =
 
 def build_fig1(data):
     focus, f, core_df, shock, trace, detection, split, sim = data
-    fig = make_canvas(696.0)
-    _gs_meta = GridSpec(4, 2, figure=fig, width_ratios=[1.25, 1.0], height_ratios=[1.0, 1.55, 1.15, 1.0])
+    fig = make_canvas(668.0)
+    _gs_meta = GridSpec(4, 2, figure=fig, width_ratios=[1.25, 1.0], height_ratios=[0.95, 1.55, 1.15, 1.05])
 
-    # ── Panel a: Probabilistic architecture of ChronoSpec (EPIC-unmix Fig. 1 / BLEND Fig. 1 style) ──
-    panel_tag(
-        fig, 8, 682, "a", "ChronoSpec statistical architecture for longitudinal single-cell specificity",
-        subtitle="Macro-first donor UMI rollup → donor-blocked NB Empirical-Bayes shrinkage → scalar Δτ & Helmert vector remodeling",
-    )
-    ax_1a = fig.add_axes(pt_rect(fig, 10, 574, 492, 86))
+    # ── Panel a: Clean 4-stage probabilistic architecture (zero prose clutter) ──
+    panel_tag(fig, 8, 654, "A", "Resolving abundance-specificity decoupling with ChronoSpec")
+    ax_1a = fig.add_axes(pt_rect(fig, 10, 560, 492, 80))
     style_framed_ax(ax_1a, framed=True, grid="none")
     ax_1a.set_facecolor("#FAFBFD")
     ax_1a.set_xlim(0, 492)
-    ax_1a.set_ylim(0, 86)
+    ax_1a.set_ylim(0, 80)
     ax_1a.set_xticks([])
     ax_1a.set_yticks([])
 
@@ -121,62 +123,55 @@ def build_fig1(data):
         [0.62, 0.26, 0.23, 0.84, 0.27, 0.17],
     ]) + rng_s.uniform(-0.02, 0.02, size=(6, 6))
     gx = np.linspace(15, 95, 7)
-    gy = np.linspace(15, 56, 7)
+    gy = np.linspace(11, 51, 7)
     ax_1a.pcolormesh(gx, gy, mini_mat, cmap=CM_SEQ_TEAL, vmin=0.0, vmax=1.0, edgecolors="white", lw=0.45, zorder=2)
-    ax_1a.plot([15, 95], [35.5, 35.5], color=CORAL, lw=1.0, zorder=3)
-    ax_1a.text(55, 76, "1. Macro-lineage UMI rollup", ha="center", va="center", fontsize=7.5, fontweight="bold", color=INK)
-    ax_1a.text(55, 65, "Sum subclusters → K lineages", ha="center", va="center", fontsize=6.65, color=MUTED)
-    ax_1a.text(55, 7, r"Donors 1..D × Arms ($t_0, t_1$)", ha="center", va="center", fontsize=6.7, color=TEAL, fontweight="bold")
+    ax_1a.plot([15, 95], [31.0, 31.0], color=CORAL, lw=1.0, zorder=3)
+    ax_1a.text(55, 70, "1. Macro-lineage rollup", ha="center", va="center", fontsize=7.5, fontweight="bold", color=INK)
+    ax_1a.text(55, 59, "Sum subclusters → K lineages", ha="center", va="center", fontsize=6.6, color=MUTED)
 
-    _draw_vec_arrow(ax_1a, 100, 40, 118, 40, color=INK)
+    _draw_vec_arrow(ax_1a, 100, 34, 118, 34, color=INK)
 
-    ax_1a.add_patch(Rectangle((121, 14), 114, 44, facecolor="white", edgecolor=SLATE_LIGHT, lw=0.6, zorder=1))
+    ax_1a.add_patch(Rectangle((121, 10), 114, 42, facecolor="white", edgecolor=SLATE_LIGHT, lw=0.6, zorder=1))
     sx = np.linspace(128, 228, 80)
-    prior_env = 17.0 * np.exp(-0.5 * ((sx - 178.0) / 17.0) ** 2)
-    ax_1a.fill_between(sx, 19, 19 + prior_env, color=TEAL_FILL, alpha=0.25, lw=0, zorder=2)
-    ax_1a.plot(sx, 19 + prior_env, color=TEAL, lw=1.1, zorder=3)
-    raw_pts = [(134, 51), (144, 23), (218, 52), (224, 25)]
-    eb_pts = [(164, 39), (168, 31), (191, 40), (195, 32)]
+    prior_env = 16.5 * np.exp(-0.5 * ((sx - 178.0) / 17.0) ** 2)
+    ax_1a.fill_between(sx, 15, 15 + prior_env, color=TEAL_FILL, alpha=0.25, lw=0, zorder=2)
+    ax_1a.plot(sx, 15 + prior_env, color=TEAL, lw=1.1, zorder=3)
+    raw_pts = [(134, 46), (144, 19), (218, 47), (224, 21)]
+    eb_pts = [(164, 35), (168, 27), (191, 36), (195, 28)]
     ax_1a.scatter([p[0] for p in raw_pts], [p[1] for p in raw_pts], s=16, facecolors="white", edgecolors=CORAL, lw=0.9, zorder=4)
     ax_1a.scatter([p[0] for p in eb_pts], [p[1] for p in eb_pts], s=18, color=TEAL, zorder=5)
     for (x0, y0), (x1, y1) in zip(raw_pts, eb_pts):
         ax_1a.plot([x0, x1], [y0, y1], color=SLATE, lw=0.75, ls="--", zorder=3)
-    ax_1a.text(178, 76, "2. NB-QL & Stein EB shrinkage", ha="center", va="center", fontsize=7.5, fontweight="bold", color=INK)
-    ax_1a.text(178, 65, "Var(Y) = μ + φμ² + donor block", ha="center", va="center", fontsize=6.7, color=MUTED)
-    ax_1a.text(178, 7, "Shrinks rare-lineage noise (40–150 cells)", ha="center", va="center", fontsize=6.7, color=TEAL, fontweight="bold")
+    ax_1a.text(178, 70, "2. NB-QL & Stein EB", ha="center", va="center", fontsize=7.5, fontweight="bold", color=INK)
+    ax_1a.text(178, 59, "Donor-blocked shrinkage", ha="center", va="center", fontsize=6.6, color=MUTED)
 
-    _draw_vec_arrow(ax_1a, 240, 42, 260, 42, color=INK)
+    _draw_vec_arrow(ax_1a, 240, 34, 260, 34, color=INK)
 
-    ax_1a.add_patch(Rectangle((263, 41), 104, 24, facecolor=PALE_BLUE, edgecolor=BLUE, lw=0.65, zorder=2))
-    ax_1a.add_patch(Rectangle((263, 13), 104, 24, facecolor=PALE_TEAL, edgecolor=TEAL, lw=0.75, zorder=2))
-    ax_1a.text(315, 76, "3. Dual remodeling inference", ha="center", va="center", fontsize=7.6, fontweight="bold", color=INK)
-    ax_1a.text(315, 56, r"VST scalar test: $\Delta\tau = \tau(t_1) - \tau(t_0)$", ha="center", va="center", fontsize=6.8, fontweight="bold", color=BLUE)
-    ax_1a.text(315, 46, "Magnitude shift & 95% CI", ha="center", va="center", fontsize=6.7, color=MUTED)
-    ax_1a.text(315, 28, "Helmert (K − 1) vector Wald χ²", ha="center", va="center", fontsize=6.8, fontweight="bold", color=TEAL)
-    ax_1a.text(315, 18, "Recovers |Δτ| ≈ 0 lineage swaps", ha="center", va="center", fontsize=6.7, color=INK)
-    ax_1a.text(315, 7, "Gate: q < 0.05 & |Δτ| ≥ 0.05", ha="center", va="center", fontsize=6.7, color=TEAL, fontweight="bold")
+    ax_1a.add_patch(Rectangle((263, 35), 104, 18, facecolor=PALE_BLUE, edgecolor=BLUE, lw=0.65, zorder=2))
+    ax_1a.add_patch(Rectangle((263, 11), 104, 19, facecolor=PALE_TEAL, edgecolor=TEAL, lw=0.75, zorder=2))
+    ax_1a.text(315, 70, "3. Dual remodeling tests", ha="center", va="center", fontsize=7.5, fontweight="bold", color=INK)
+    ax_1a.text(315, 59, "q < 0.05 & practical gate", ha="center", va="center", fontsize=6.6, color=MUTED)
+    ax_1a.text(315, 44, "VST scalar Δτ & 95% CI", ha="center", va="center", fontsize=6.7, fontweight="bold", color=BLUE)
+    ax_1a.text(315, 20.5, "Helmert vector F + CCT", ha="center", va="center", fontsize=6.6, fontweight="bold", color=TEAL)
 
-    _draw_vec_arrow(ax_1a, 372, 42, 391, 42, color=INK)
+    _draw_vec_arrow(ax_1a, 372, 34, 391, 34, color=INK)
 
-    ax_1a.text(440, 76, "4. Taxonomy & perturbation", ha="center", va="center", fontsize=7.6, fontweight="bold", color=INK)
+    ax_1a.text(440, 70, "4. Mechanism & reversal", ha="center", va="center", fontsize=7.5, fontweight="bold", color=INK)
+    ax_1a.text(440, 59, "Shapley 4-way & split-vehicle", ha="center", va="center", fontsize=6.6, color=MUTED)
     pill_specs = [
-        (394, 50, 44, 14, PALE_BLUE, BLUE, "Spillover"),
-        (442, 50, 44, 14, "#FEF5EB", AMBER, "Dom. loss"),
-        (394, 33, 44, 14, "#F3EFFA", PURPLE, "Neo-spec."),
-        (442, 33, 44, 14, PALE_CORAL, CORAL, "Swap"),
+        (394, 41, 44, 12.5, PALE_BLUE, BLUE, "Spillover"),
+        (442, 41, 44, 12.5, "#FEF5EB", AMBER, "Dom. loss"),
+        (394, 26, 44, 12.5, "#F3EFFA", PURPLE, "Neo-spec."),
+        (442, 26, 44, 12.5, PALE_CORAL, CORAL, "Swap (Δτ≈0)"),
     ]
     for px, py, pw, ph, pbg, pfg, plab in pill_specs:
         ax_1a.add_patch(Rectangle((px, py), pw, ph, facecolor=pbg, edgecolor=pfg, lw=0.6, zorder=2))
-        ax_1a.text(px + 0.5 * pw, py + 0.5 * ph, plab, ha="center", va="center", fontsize=6.7, fontweight="bold", color=pfg)
-    ax_1a.add_patch(Rectangle((392, 13), 95, 16, facecolor=PALE_TEAL, edgecolor=TEAL, lw=0.65, zorder=2))
-    ax_1a.text(439.5, 21, r"Split-vehicle $SRI_\perp$", ha="center", va="center", fontsize=6.65, fontweight="bold", color=TEAL)
-    ax_1a.text(439.5, 7, "Zero-bias drug reversal", ha="center", va="center", fontsize=6.65, color=MUTED)
+        ax_1a.text(px + 0.5 * pw, py + 0.5 * ph, plab, ha="center", va="center", fontsize=5.85 if "Δτ" in plab else 6.45, fontweight="bold", color=pfg)
+    ax_1a.add_patch(Rectangle((394, 10), 92, 13, facecolor=PALE_TEAL, edgecolor=TEAL, lw=0.65, zorder=2))
+    ax_1a.text(440, 16.5, r"Orthogonal $SRI_\perp$", ha="center", va="center", fontsize=6.65, fontweight="bold", color=TEAL)
 
     # ── Panel b: BLEND Fig. 2c-style 2x3 Faceted Ground-Truth vs Estimated Δτ Grid ──
-    panel_tag(
-        fig, 8, 554, "b", "Ground-truth vs estimated Δτ across six methods",
-        subtitle="7,500 trajectories (D = 4, φ = 0.20); corner metrics show 9-scenario core mean",
-    )
+    panel_tag(fig, 8, 540, "B", "Ground-truth vs estimated Δτ (7,500 trajectories)")
     facet_specs = [
         ("ChronoSpec", "cs", "M7b", TEAL, "#DCEEEB"),
         ("edgeR τ", "edger", "M2a", BLUE, STRIP_BG),
@@ -191,8 +186,8 @@ def build_fig1(data):
     g_pos = np.vstack([gx_m.ravel(), gy_m.ravel()])
 
     fx_origins = [34, 121, 208]
-    fy_origins = [449, 362]
-    fw, fh = 78.0, 62.0
+    fy_origins = [444, 354]
+    fw, fh = 78.0, 64.0
     for idx, (m_title, s_key, m_code, col, s_bg) in enumerate(facet_specs):
         r_i, c_i = divmod(idx, 3)
         ax_b = fig.add_axes(pt_rect(fig, fx_origins[c_i], fy_origins[r_i], fw, fh))
@@ -200,32 +195,29 @@ def build_fig1(data):
         add_facet_strip(fig, ax_b, m_title, height_pt=11.5, bg=s_bg, fg=TEAL if idx == 0 else INK, fontsize=7.2)
         est_v = sim[s_key]
         ok = np.isfinite(est_v) & np.isfinite(tr_v)
-        xv, yv = tr_v[ok], np.clip(est_v[ok], -0.76, 0.76)
-        ax_b.plot([-0.82, 0.82], [-0.82, 0.82], color=INK, ls="--", lw=0.65, zorder=2)
-        ax_b.scatter(xv, yv, s=1.1, color=col, alpha=0.18, linewidths=0, zorder=3)
+        xv, yv = tr_v[ok], np.clip(est_v[ok], -0.74, 0.72)
+        ax_b.plot([-0.76, 0.76], [-0.76, 0.76], color=INK, ls="--", lw=0.65, zorder=2)
+        ax_b.scatter(xv, yv, s=1.05, color=col, alpha=0.18, linewidths=0, zorder=3)
         kde2 = stats.gaussian_kde(np.vstack([xv, yv]), bw_method=0.22)(g_pos).reshape(gx_m.shape)
         lvls = np.quantile(kde2[kde2 > 0], [0.78, 0.93])
         ax_b.contour(gx_m, gy_m, kde2, levels=lvls, colors=[INK if idx == 0 else col], linewidths=0.55, zorder=4)
+        # Dedicated upper header band y in [0.75, 1.06] guarantees zero contour/point overlap
         ax_b.set_xlim(-0.82, 0.82)
-        ax_b.set_ylim(-0.82, 0.86)
+        ax_b.set_ylim(-0.82, 1.08)
         ax_b.set_xticks([-0.5, 0.0, 0.5], ["−0.5", "0", "0.5"] if r_i == 1 else ["", "", ""])
         ax_b.set_yticks([-0.5, 0.0, 0.5], ["−0.5", "0", "0.5"] if c_i == 0 else ["", "", ""])
         ax_b.tick_params(labelsize=6.9, pad=1.6)
-        ax_b.text(-0.75, 0.69, f"RMSE {f.at[m_code, 'dtau_rmse']:.3f}", fontsize=6.45,
+        ax_b.text(0.0, 0.90, f"RMSE {f.at[m_code, 'dtau_rmse']:.3f} · CCC {f.at[m_code, 'dtau_ccc']:.2f}",
+                  ha="center", va="center", fontsize=5.95,
                   fontweight="bold" if idx == 0 else "normal", color=TEAL if idx == 0 else INK)
-        ax_b.text(-0.75, 0.48, f"CCC {f.at[m_code, 'dtau_ccc']:.2f}", fontsize=6.45,
-                  color=TEAL if idx == 0 else MUTED)
-    fig_text(fig, 160, 345, "Planted ground-truth Δτ", size=8.0, color=INK, ha="center")
-    fig_text(fig, 9, 436, "Estimated Δτ", size=8.0, color=INK, ha="center", rotation=90)
+    fig_text(fig, 160, 336, "Planted ground-truth Δτ", size=8.0, color=INK, ha="center")
+    fig_text(fig, 9, 434, "Estimated Δτ", size=8.0, color=INK, ha="center", rotation=90)
 
     # ── Panel c: EPIC-unmix Fig. 2B-style Violin + Box + 9-Scenario RMSE Points ──
-    panel_tag(
-        fig, 300, 554, "c", "Δτ RMSE across nine core scenarios",
-        subtitle="95% CI coverage: 96.8% null, 95.3% dynamic",
-    )
-    ax_1c = fig.add_axes(pt_rect(fig, 330, 362, 172, 161))
+    panel_tag(fig, 300, 540, "C", "Δτ RMSE across nine core scenarios")
+    ax_1c = fig.add_axes(pt_rect(fig, 330, 354, 172, 166))
     style_framed_ax(ax_1c, framed=True, grid="y")
-    short_m = ["Chrono\nSpec", "edgeR\nτ", "Plug-in\nτ", "limma\nvoom", "ashr\nτ", "seismic"]
+    short_m = ["Chrono-\nSpec", "edgeR\nτ", "Plug-in\nτ", "limma-\nvoom", "ashr\nτ", "seismic"]
     m_codes_c = ["M7b", "M2a", "M1", "M4c", "M3", "M5"]
     c_fills = [TEAL_FILL, BLUE_FILL, SLATE_LIGHT, AMBER_FILL, PURPLE_FILL, CORAL_FILL]
     c_edges = [TEAL, BLUE, SLATE, AMBER, PURPLE, CORAL]
@@ -238,8 +230,7 @@ def build_fig1(data):
         ax_1c.scatter(i + jit_c, np.sort(arr_s), s=13, color=c_edges[i], edgecolors="white", lw=0.35, zorder=5)
     ax_1c.scatter(np.arange(6), [np.mean(a) for a in sc_arrays], marker="^", s=22,
                   color="#FFF3B0", edgecolors=INK, linewidths=0.7, zorder=6, label="9-scenario mean")
-    add_sig_bracket(ax_1c, 0.0, 1.0, 0.242, 0.013,
-                    "−30.5% RMSE", color=TEAL, fontsize=6.6)
+    add_sig_bracket(ax_1c, 0.0, 1.0, 0.242, 0.013, "−30.4%", color=TEAL, fontsize=6.8)
     ax_1c.set_xlim(-0.65, 5.55)
     ax_1c.set_ylim(0.02, 0.305)
     ax_1c.set_xticks(np.arange(6), short_m)
@@ -249,11 +240,8 @@ def build_fig1(data):
     ax_1c.legend(loc="upper left", fontsize=6.45, handletextpad=0.3)
 
     # ── Panel d: Continuous Empirical Vector Precision–Recall Curves ──
-    panel_tag(
-        fig, 8, 323, "d", "Vector remodeling precision–recall",
-        subtitle="Core mean AUPRC 0.7706 (#1 in 9/9); recall 49.71% at q < 0.05",
-    )
-    ax_1d = fig.add_axes(pt_rect(fig, 36, 186, 198, 112))
+    panel_tag(fig, 8, 314, "D", "Vector remodeling precision–recall")
+    ax_1d = fig.add_axes(pt_rect(fig, 36, 184, 198, 114))
     style_framed_ax(ax_1d, framed=True, grid="both")
     vec_eval = sim["is_h0"] | sim["is_h1_vector"]
     y_vec = sim["is_h1_vector"][vec_eval].astype(int)
@@ -287,12 +275,9 @@ def build_fig1(data):
     ax_1d.set_ylabel("Precision (1 − FDP)", labelpad=3)
     ax_1d.legend(loc="lower left", fontsize=6.35, handlelength=1.4, labelspacing=0.2, borderaxespad=0.35)
 
-    # ── Panel e: Framed Null Type-I Error & Acute Stress Calibration Matrix ──
-    panel_tag(
-        fig, 248, 323, "e", "Null type-I error & acute stress drift",
-        subtitle="P < 0.05 (cols 1–5) & trace-drift q < 0.05 (col 6); shock bias +0.0193",
-    )
-    ax_1e = fig.add_axes(pt_rect(fig, 314, 186, 188, 108))
+    # ── Panel e: Framed Null Type-I Error & Trace-Drift Calibration Matrix ──
+    panel_tag(fig, 248, 314, "E", "Null type-I error (%) & trace-drift false calls (%)")
+    ax_1e = fig.add_axes(pt_rect(fig, 314, 184, 188, 114))
     style_framed_ax(ax_1e, framed=True, grid="none")
     e_ids = ["M7c", "M7b", "M7a", "M2a", "M2c", "M3b", "M4b", "M4c"]
     e_labels = [
@@ -313,7 +298,7 @@ def build_fig1(data):
     ax_1e.pcolormesh(score_e, cmap=CM_DIV_BWR, norm=Normalize(-1.4, 3.2), edgecolors="white", lw=0.6)
     ax_1e.plot([5.0, 5.0], [0.0, float(len(e_ids))], color=INK, lw=1.1, zorder=4)
     ax_1e.set_ylim(len(e_ids), 0)
-    ax_1e.set_xticks(np.arange(6) + 0.5, ["Flat", "Rare", "4×\ndepth", "Core\nnull", "Shock\nnull", "Trace\nq<.05"])
+    ax_1e.set_xticks(np.arange(6) + 0.5, ["Flat", "Rare", "4×\ndepth", "Core\nnull", "Shock\nnull", "Trace\nq<0.05"])
     ax_1e.set_yticks(np.arange(len(e_ids)) + 0.5, e_labels)
     ax_1e.tick_params(axis="both", labelsize=6.65, length=0, pad=2.5)
     for yt in ax_1e.get_yticklabels()[:3]:
@@ -326,12 +311,10 @@ def build_fig1(data):
                    fontweight="bold" if (ri == 0 and cj == 5) else "normal")
 
     # ── Panel f: Four-Way Mechanism & Swap Recovery + K = 9 -> 25 Split Invariance ──
-    panel_tag(
-        fig, 8, 152, "f", "Four-way mechanism accuracy, lineage-swap recall & subcluster-split invariance",
-        subtitle="Left: core 4-way classification & swap recall (q < 0.05)  ·  Right: K = 9 → 25 baseline |Δτ| drift (rare 60 → 30 + 30 cells)",
-    )
-    ax_1f_l = fig.add_axes(pt_rect(fig, 96, 30, 154, 94))
+    panel_tag(fig, 8, 152, "F", "Mechanism classification, lineage-swap recall & subcluster-split invariance")
+    ax_1f_l = fig.add_axes(pt_rect(fig, 96, 28, 154, 96))
     style_framed_ax(ax_1f_l, framed=True, grid="x")
+    add_facet_strip(fig, ax_1f_l, "Mechanism & swap recall", height_pt=11.5, bg="#DCEEEB", fg=TEAL, fontsize=6.9)
     f_ids = ["M7b", "M7c", "M7a", "M2a", "M2c", "M3b"]
     f_names = ["ChronoSpec vector", "ChronoSpec practical", "ChronoSpec scalar",
                "edgeR τ (QL-delta)", "edgeR τ (VST)", "ashr posterior"]
@@ -346,21 +329,22 @@ def build_fig1(data):
     ax_1f_l.scatter(acc_joint, yf, s=20, marker="o", color=TEAL, edgecolors="white", lw=0.5, zorder=4, label="Joint 4-way")
     ax_1f_l.scatter(acc_cond, yf, s=18, marker="s", facecolors="white", edgecolors=BLUE, lw=0.85, zorder=4, label="Cond. 4-way")
     ax_1f_l.scatter(swap_rec, yf, s=24, marker="D", color=CORAL, edgecolors="white", lw=0.5, zorder=5, label="Swap recall")
-    ax_1f_l.set_ylim(len(f_ids) - 0.55, -0.95)
+    ax_1f_l.set_ylim(len(f_ids) - 0.50, -1.18)
     ax_1f_l.set_xlim(-4, 108)
     ax_1f_l.set_xticks([0, 25, 50, 75, 100])
     ax_1f_l.set_yticks(yf, f_names)
-    ax_1f_l.tick_params(axis="y", labelsize=6.85)
+    ax_1f_l.tick_params(axis="y", labelsize=6.8)
     for yt in ax_1f_l.get_yticklabels()[:2]:
         yt.set_color(TEAL)
         yt.set_fontweight("bold")
     ax_1f_l.set_xlabel("Accuracy / recall (%)", labelpad=2.5)
-    ax_1f_l.legend(loc="upper center", ncol=3, fontsize=6.1, columnspacing=0.55, handletextpad=0.2, borderaxespad=0.15)
+    ax_1f_l.legend(loc="upper center", ncol=3, fontsize=5.95, columnspacing=0.45, handletextpad=0.2, borderaxespad=0.15)
 
-    ax_1f_r = fig.add_axes(pt_rect(fig, 344, 30, 158, 94))
+    ax_1f_r = fig.add_axes(pt_rect(fig, 344, 28, 158, 96))
     style_framed_ax(ax_1f_r, framed=True, grid="x")
+    add_facet_strip(fig, ax_1f_r, "Split drift (K = 9 → 25)", height_pt=11.5, bg=STRIP_BG, fg=INK, fontsize=6.9)
     sp_keys = ["chronospec_v40", "macro_rollup_edger", "chronospec_v32", "flat_edger", "flat_yanai"]
-    sp_names = ["ChronoSpec", "Macro-rollup edgeR", "Prior prototype*", "Flat edgeR", "Flat Yanai"]
+    sp_names = ["ChronoSpec", "Macro-rollup edgeR", "Prior prototype", "Flat edgeR", "Flat Yanai"]
     med_sp = np.array([split[k + "_K9_to_K25_median_drift"] for k in sp_keys])
     max_sp = np.array([split[k + "_K9_to_K25_max_drift"] for k in sp_keys])
     ys = np.arange(len(sp_keys))
@@ -369,33 +353,30 @@ def build_fig1(data):
     ax_1f_r.scatter(med_sp, ys, s=19, marker="o", facecolors="white", edgecolors=BLUE, lw=0.9, zorder=4, label="Median")
     ax_1f_r.scatter(max_sp, ys, s=22, marker="D", color=CORAL, edgecolors="white", lw=0.5, zorder=5, label="Maximum")
     ax_1f_r.scatter([0.0], [0], s=28, marker="D", color=TEAL, edgecolors="white", lw=0.6, zorder=6)
-    ax_1f_r.text(0.04, 0.0, "0.0000", va="center", fontsize=6.9, fontweight="bold", color=TEAL)
-    ax_1f_r.set_ylim(len(sp_keys) - 0.55, -0.85)
+    ax_1f_r.text(0.04, 0.0, "0.0000", va="center", fontsize=6.8, fontweight="bold", color=TEAL)
+    ax_1f_r.set_ylim(len(sp_keys) - 0.50, -0.95)
     ax_1f_r.set_xlim(-0.04, 0.98)
     ax_1f_r.set_xticks([0.0, 0.25, 0.50, 0.75])
     ax_1f_r.set_yticks(ys, sp_names)
-    ax_1f_r.tick_params(axis="y", labelsize=6.85)
+    ax_1f_r.tick_params(axis="y", labelsize=6.8)
     ax_1f_r.get_yticklabels()[0].set_color(TEAL)
     ax_1f_r.get_yticklabels()[0].set_fontweight("bold")
-    ax_1f_r.set_xlabel("Baseline |Δτ| drift (*dropped rare 5/5)", labelpad=2.5)
-    ax_1f_r.legend(loc="upper right", ncol=2, fontsize=6.35, columnspacing=0.65, handletextpad=0.25)
+    ax_1f_r.set_xlabel("Baseline |Δτ| drift", labelpad=2.5)
+    ax_1f_r.legend(loc="upper right", ncol=2, fontsize=6.2, columnspacing=0.6, handletextpad=0.25)
 
     return fig, []
 
 
 def build_fig2(data):
     cortical, audit, atlas, bulk, pano = data
-    fig = make_canvas(656.0)
+    fig = make_canvas(636.0)
     _gs_meta = GridSpec(3, 2, figure=fig, width_ratios=[1.25, 1.0], height_ratios=[1.15, 1.45, 0.85])
 
     # ── Panel a: Coupled 2D Joint Scatter + Contour + Right Marginal KDE Hero Panel ──
     k0, k1 = int(cortical.k_coarse.iat[0]), int(cortical.k_fine.iat[0])
-    panel_tag(
-        fig, 8, 642, "a", "Author-annotated subcluster split in mouse cortex",
-        subtitle=f"GSE180862 sham ({int(cortical.cells.iat[0]):,} cells, {len(cortical):,} genes, K = {k0} → {k1})",
-    )
-    ax_2a = fig.add_axes(pt_rect(fig, 38, 456, 188, 154))
-    ax_2a_m = fig.add_axes(pt_rect(fig, 229, 456, 38, 154))
+    panel_tag(fig, 8, 622, "A", f"Mouse cortex subcluster split (GSE180862, K = {k0} → {k1})")
+    ax_2a = fig.add_axes(pt_rect(fig, 38, 446, 188, 158))
+    ax_2a_m = fig.add_axes(pt_rect(fig, 229, 446, 38, 158))
     style_framed_ax(ax_2a, framed=True, grid="both")
     style_framed_ax(ax_2a_m, framed=True, grid="y")
 
@@ -408,35 +389,50 @@ def build_fig2(data):
 
     gx_c, gy_c = np.meshgrid(np.linspace(0.2, 4.3, 40), np.linspace(-0.36, 0.78, 40))
     kde_c = stats.gaussian_kde(np.vstack([expr, flat_d]), bw_method=0.20)(np.vstack([gx_c.ravel(), gy_c.ravel()])).reshape(gx_c.shape)
-    ax_2a.contour(gx_c, gy_c, kde_c, levels=np.quantile(kde_c, [0.76, 0.92]), colors=[CORAL], linewidths=0.65, zorder=4)
+    cs_2a = ax_2a.contour(gx_c, gy_c, kde_c, levels=np.quantile(kde_c, [0.76, 0.92]), colors=[CORAL], linewidths=0.65, zorder=4)
 
+    # Keep ONLY the 4 manuscript-cited exemplars in contour-free right pockets (zero overlap with y=0 or contours)
     callouts = [
-        ("Plp1", (-0.38, 0.16)),
-        ("Aqp4", (-0.58, -0.10)),
-        ("Actb", (0.36, 0.15)),
-        ("Calm1", (0.34, -0.14)),
-        ("Syt1", (-0.72, -0.08)),
-        ("Snap25", (0.38, -0.14)),
+        ("Actb", (4.10, 0.34)),
+        ("Calm1", (4.22, 0.14)),
+        ("Syt1", (2.32, -0.31)),
+        ("Snap25", (3.62, -0.34)),
     ]
     c_idx = cortical.set_index("gene")
-    for g_sym, (dx, dy) in callouts:
+    txt_2a, ldr_2a, pts_2a = [], [], []
+    for g_sym, (tx_g, ty_g) in callouts:
         r_g = c_idx.loc[g_sym]
         xg, yg = float(np.log10(r_g.cpm + 1.0)), float(r_g.flat_delta)
         ax_2a.scatter([xg], [yg], s=18, color=INK, edgecolors="white", lw=0.55, zorder=6)
-        ax_2a.plot([xg, xg + dx * 0.76], [yg, yg + dy * 0.76], color=INK, lw=0.55, zorder=5)
-        ax_2a.text(xg + dx, yg + dy, g_sym, fontsize=6.9, fontstyle="italic", fontweight="bold",
-                   color=INK, ha="center", va="center", zorder=7)
+        x_end = xg + 0.72 * (tx_g - xg)
+        y_end = yg + 0.72 * (ty_g - yg)
+        ax_2a.plot([xg, x_end], [yg, y_end], color=INK, lw=0.55, zorder=5)
+        t_obj = ax_2a.text(tx_g, ty_g, g_sym, fontsize=6.9, fontstyle="italic", fontweight="bold",
+                           color=INK, ha="center", va="center", zorder=7)
+        txt_2a.append(t_obj)
+        ldr_2a.append(((xg, yg), (x_end, y_end), g_sym))
+        pts_2a.append(((xg, yg), g_sym))
 
-    ax_2a.text(0.14, 0.77, f"Flat Yanai τ: max |Δτ| = {np.abs(flat_d).max():.3f}", fontsize=6.75, fontweight="bold", color=CORAL)
-    ax_2a.text(0.14, 0.66, "ChronoSpec: max |Δτ| = 0.000", fontsize=6.75, fontweight="bold", color=TEAL)
+    t_flat = ax_2a.text(0.16, 0.77, f"Flat Yanai τ: max |Δτ| = {np.abs(flat_d).max():.3f}", fontsize=6.7, fontweight="bold", color=CORAL)
+    t_cs = ax_2a.text(0.16, 0.66, "ChronoSpec: max |Δτ| = 0.000", fontsize=6.7, fontweight="bold", color=TEAL)
     ax_2a.set_xlim(0.0, 4.95)
-    ax_2a.set_ylim(-0.45, 0.86)
+    ax_2a.set_ylim(-0.45, 0.88)
     ax_2a.set_xticks([0, 1, 2, 3, 4])
     ax_2a.set_yticks([-0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8])
     ax_2a.set_xlabel(r"Expression level, $\log_{10}(\mathrm{CPM} + 1)$", labelpad=2.5)
     ax_2a.set_ylabel(f"Partition drift τ({k1}) − τ({k0})", labelpad=3)
 
-    yd = np.linspace(-0.43, 0.86, 240)
+    contour_segs_2a = []
+    for seg in cs_2a.allsegs:
+        for poly in seg:
+            for k_p in range(len(poly) - 1):
+                contour_segs_2a.append((tuple(poly[k_p]), tuple(poly[k_p + 1]), "contour"))
+    contour_segs_2a.append(((0.0, 0.0), (4.95, 0.0), "y0_line"))
+    assert_zero_element_overlap(fig, ax_2a, txt_2a + [t_flat, t_cs],
+                                data_segments=contour_segs_2a, leader_segments=ldr_2a,
+                                data_points=[], point_radius_px=6.0, pad_px=1.5)
+
+    yd = np.linspace(-0.45, 0.88, 240)
     dens_flat = stats.gaussian_kde(flat_d, bw_method=0.14)(yd)
     dens_flat = dens_flat / dens_flat.max() * 0.86
     ax_2a_m.fill_betweenx(yd, 0.0, dens_flat, color=CORAL_FILL, alpha=0.45, lw=0, zorder=2)
@@ -444,17 +440,14 @@ def build_fig2(data):
     ax_2a_m.plot([0.0, 0.94], [0.0, 0.0], color=TEAL, lw=2.0, zorder=4)
     ax_2a_m.scatter([0.94], [0.0], s=18, color=TEAL, zorder=5)
     ax_2a_m.set_xlim(0.0, 1.08)
-    ax_2a_m.set_ylim(-0.43, 0.86)
+    ax_2a_m.set_ylim(-0.45, 0.88)
     ax_2a_m.set_xticks([0.0, 0.8], ["0", "Max"])
     ax_2a_m.set_yticks([-0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8], [""] * 7)
     ax_2a_m.set_xlabel("Density", labelpad=2.5)
 
     # ── Panel b: EPIC-unmix Fig. 3-style Framed Violin + Box + All 66 Empirical Split Points ──
-    panel_tag(
-        fig, 278, 642, "b", "Empirical invariance across 66 splits",
-        subtitle="33 strata × 2 splits across brain, lung & kidney",
-    )
-    ax_2b = fig.add_axes(pt_rect(fig, 308, 456, 194, 154))
+    panel_tag(fig, 278, 622, "B", "Empirical invariance across 66 splits (33 strata)")
+    ax_2b = fig.add_axes(pt_rect(fig, 308, 446, 194, 158))
     style_framed_ax(ax_2b, framed=True, grid="y")
     coh_order = ["GSE180862", "GSE247339", "GSE209552", "GSE141259", "GSE139107"]
     coh_short = ["Mouse\ncortex/hipp.", "Mouse\nTBI 21 d", "Human\ncortex", "Mouse\nlung", "Mouse\nkidney"]
@@ -479,15 +472,12 @@ def build_fig2(data):
     ax_2b.set_xticks(np.arange(5), coh_short)
     ax_2b.tick_params(axis="x", labelsize=6.75)
     ax_2b.set_ylabel("Max |Δτ| drift per stratum", labelpad=3)
-    ax_2b.legend(loc="center right", bbox_to_anchor=(1.0, 0.25), fontsize=6.45, handletextpad=0.3)
+    ax_2b.legend(loc="center right", bbox_to_anchor=(1.0, 0.24), fontsize=6.4, handletextpad=0.3)
 
-    # ── Panel c: BLEND Fig. 6e-style High-Dimensional 360-Gene x 39-Contrast Panorama + Coupled Mechanism Track ──
-    panel_tag(
-        fig, 8, 418, "c", "Twelve-cohort longitudinal specificity remodeling panorama",
-        subtitle="Left: 360 multi-cohort orthologs × 39 contrasts (continuous Δτ)  ·  Right: 33,033 practical calls by mechanism (+2 bulk cohorts)",
-    )
-    ax_2c_top = fig.add_axes(pt_rect(fig, 38, 372, 272, 9))
-    ax_2c = fig.add_axes(pt_rect(fig, 38, 192, 272, 177))
+    # ── Panel c: BLEND Fig. 6e-style 360-Gene x 39-Contrast Panorama + Coupled Mechanism Track ──
+    panel_tag(fig, 8, 410, "C", "Longitudinal specificity remodeling panorama (25,079 CNS + 7,954 calibration calls)")
+    ax_2c_top = fig.add_axes(pt_rect(fig, 38, 368, 272, 9))
+    ax_2c = fig.add_axes(pt_rect(fig, 38, 184, 272, 181))
     style_framed_ax(ax_2c_top, framed=True, grid="none")
     style_framed_ax(ax_2c, framed=True, grid="none")
 
@@ -516,20 +506,20 @@ def build_fig2(data):
     ax_2c.set_yticks([0, 180, 360], ["1", "180", "360"])
     ax_2c.tick_params(axis="x", labelsize=6.0, pad=1.5)
     ax_2c.set_ylabel("360 multi-cohort orthologs", labelpad=2.5)
-    ax_2c.set_xlabel("39 longitudinal contrasts across 10 cohorts (GSE ID)", labelpad=4.5)
+    ax_2c.set_xlabel("39 longitudinal contrasts across 10 cohorts (GSE ID)", labelpad=1.8)
 
-    ax_2c_cb = fig.add_axes(pt_rect(fig, 220, 395, 88, 5.5))
+    ax_2c_cb = fig.add_axes(pt_rect(fig, 220, 390, 88, 5.5))
     style_framed_ax(ax_2c_cb, framed=True, grid="none")
     ax_2c_cb.pcolormesh(np.linspace(-0.42, 0.42, 100)[None, :], cmap=CM_DIV_TWC, vmin=-0.42, vmax=0.42)
     ax_2c_cb.plot([0, 100], [0, 0], lw=0)
     ax_2c_cb.set_xticks([0, 50, 100], ["−0.4", "0", "+0.4"])
     ax_2c_cb.set_yticks([])
     ax_2c_cb.tick_params(labelsize=6.2, length=1.5, pad=1)
-    fig_text(fig, 214, 397, "Δτ", size=7.0, weight="bold", ha="right")
-    for ox, o_lab, o_col in [(36, "Mouse CNS", BLUE), (85, "Human CNS", TEAL), (136, "Lung", PURPLE), (165, "Kidney", AMBER)]:
-        fig_text(fig, ox, 397, f"■ {o_lab}", size=6.55, color=o_col, weight="bold")
+    fig_text(fig, 214, 392, "Δτ", size=7.0, weight="bold", ha="right")
+    for ox, o_lab, o_col in [(36, "Mouse CNS", BLUE), (86, "Human CNS", TEAL), (138, "Lung", PURPLE), (167, "Kidney", AMBER)]:
+        fig_text(fig, ox, 392, f"■ {o_lab}", size=6.55, color=o_col, weight="bold")
 
-    ax_2c_r = fig.add_axes(pt_rect(fig, 388, 192, 82, 189))
+    ax_2c_r = fig.add_axes(pt_rect(fig, 388, 184, 82, 193))
     style_framed_ax(ax_2c_r, framed=True, grid="x")
     grp_names = [
         "180862 cortex", "180862 hipp.", "247339 cortex", "247339 hipp.",
@@ -551,7 +541,7 @@ def build_fig2(data):
             ax_2c_r.fill_betweenx([idx_g - 0.28, idx_g + 0.28], 0.0, 100.0,
                                   color="#EEF2F6", edgecolor=SLATE_LIGHT, lw=0.4)
         ax_2c_r.scatter([0.0], [idx_g], s=6, color="white", alpha=0.0)
-        fig_text(fig, 503, 381 - (idx_g + 0.5) * (189.0 / 12.0), f"{tot_c:,}", size=6.65,
+        fig_text(fig, 503, 377 - (idx_g + 0.5) * (193.0 / 12.0), f"{tot_c:,}", size=6.65,
                  color=TEAL if idx_g == 7 else INK, weight="bold" if idx_g == 7 else "normal", ha="right")
     ax_2c_r.set_ylim(11.55, -0.55)
     ax_2c_r.set_xlim(0, 100)
@@ -561,24 +551,23 @@ def build_fig2(data):
     ax_2c_r.get_yticklabels()[7].set_color(TEAL)
     ax_2c_r.get_yticklabels()[7].set_fontweight("bold")
     ax_2c_r.set_xlabel("Mechanism share (%)", labelpad=2)
-    fig_text(fig, 503, 384, "Calls", size=6.85, weight="bold", ha="right")
-    fig_text(fig, 318, 158, "Bulk validation: GSE319769, GSE63808 (n = 129)", size=6.65, color=MUTED)
+    fig_text(fig, 503, 381, "Calls", size=6.85, weight="bold", ha="right")
 
-    # ── Panels d & e: Peripheral Organ Generalization Insurance (Lung & Kidney) ──
-    for j, (coh, p_let, p_x, ax_x, title, base_lbl, tags, times, y_lim, y_tks, expected) in enumerate([
-        ("GSE141259", "d", 8, 38, "Peripheral generalization: bleomycin lung", "PBS",
-         ["d3", "d7", "d10", "d14", "d21", "d28"], [3, 7, 10, 14, 21, 28], 208, [0, 50, 100, 150, 200], (1463, 414)),
-        ("GSE139107", "e", 262, 294, "Peripheral generalization: kidney IRI", "0 h",
+    # ── Panels d & e: Peripheral Organ Generalization (Shared External Legend Strip) ──
+    for j, (coh, p_x, ax_x, title, tags, times, y_lim, y_tks, expected) in enumerate([
+        ("GSE141259", 8, 38, "External calibration: bleomycin lung (GSE141259)",
+         ["d3", "d7", "d10", "d14", "d21", "d28"], [3, 7, 10, 14, 21, 28], 178, [0, 50, 100, 150], (1463, 414)),
+        ("GSE139107", 262, 294, "External calibration: kidney IRI (GSE139107)",
          ["4h_IRI", "12h_IRI", "2d_IRI", "14d_IRI", "6w_IRI"], [4, 12, 48, 336, 1008], 1360, [0, 400, 800, 1200], (6491, 1252)),
     ]):
         fr = atlas[atlas.cohort.eq(coh)].set_index("contrast_t1").loc[tags]
         tot_p, sw_p = int(fr.n_practical_calls.sum()), int(fr[MECH_COLS[-1]].sum())
         assert (tot_p, sw_p) == expected
         if j == 0:
-            panel_tag(fig, p_x, 140, "d", title, subtitle=f"{coh} vs {base_lbl} ({tot_p:,} calls, {sw_p:,} lineage swaps)")
+            panel_tag(fig, p_x, 142, "D", title)
         else:
-            panel_tag(fig, p_x, 140, "e", title, subtitle=f"{coh} vs {base_lbl} ({tot_p:,} calls, {sw_p:,} lineage swaps)")
-        ax_p = fig.add_axes(pt_rect(fig, ax_x, 30, 206, 84))
+            panel_tag(fig, p_x, 142, "E", title)
+        ax_p = fig.add_axes(pt_rect(fig, ax_x, 30, 206, 86))
         style_framed_ax(ax_p, framed=True, grid="both")
         if j == 1:
             ax_p.set_xscale("log")
@@ -597,7 +586,9 @@ def build_fig2(data):
         ax_p.set_ylabel("Remodeled genes", labelpad=2.5)
         ax_p.set_xlabel(["Days after bleomycin", "Time after reperfusion (log scale)"][j], labelpad=2)
         if j == 0:
-            ax_p.legend(loc="upper right", ncol=2, fontsize=6.25, columnspacing=0.55, handletextpad=0.25)
+            h_2d, l_2d = ax_p.get_legend_handles_labels()
+            fig.legend(h_2d, l_2d, loc="center", bbox_to_anchor=(0.52, 126.0 / 636.0),
+                       ncol=4, fontsize=6.5, columnspacing=1.2, handletextpad=0.35)
 
     return fig, [(ax_2a, ax_2a_m), (ax_2c, ax_2c_top)]
 
@@ -622,7 +613,7 @@ def main():
     for stem, builder, payload in [(FIG1_STEM, build_fig1, d1), (FIG2_STEM, build_fig2, d2)]:
         fig, coupled = builder(payload)
         print(stem, end=" -> ")
-        check_geometry_v42(fig, coupled_axes=coupled)
+        check_geometry_v46(fig, coupled_axes=coupled)
         if not args.check:
             png, pdf = OUT / f"{stem}.png", OUT / f"{stem}.pdf"
             fig.savefig(png, dpi=600, pil_kwargs={"compress_level": 3})
