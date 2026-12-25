@@ -24,6 +24,8 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7.0", "tomli>=2.0; python_version < '3.11'"]
+render = ["Pillow>=9", "PyMuPDF>=1.22", "scikit-learn>=1.2", "h5py>=3.8"]
+reanalysis = ["statsmodels>=0.14", "lightgbm>=4.0", "requests>=2.31"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

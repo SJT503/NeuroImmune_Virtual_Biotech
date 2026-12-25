@@ -1,0 +1,234 @@
+{
+  ".gitattributes": {
+    "bytes": 80,
+    "sha256": "edbeb7f4054ec61a81ff2e35e431f857399909774428e0a51b5574ad7ca7bb4f"
+  },
+  ".gitignore": {
+    "bytes": 156,
+    "sha256": "6ab54f78f749d172e7411686782a69f1f0d21fcd7ab5274c39ffa2faf6670e81"
+  },
+  "LICENSE": {
+    "bytes": 1071,
+    "sha256": "1d4bef755fb20e67916b4fa2cd5fe50cbed8a4d6b8bf0cccd90dc890af5d9755"
+  },
+  "README.md": {
+    "bytes": 4621,
+    "sha256": "48f0d4471997aaba639cd83581bc5f2d8d6d4f0d20ee27ca8242b1ccf9968f05"
+  },
+  "chronospec_pkg/.gitignore": {
+    "bytes": 117,
+    "sha256": "b5a4cccb15ef5515eed246c3defee23f299b96088544e48f43fb2e4ac0879c1e"
+  },
+  "chronospec_pkg/LICENSE": {
+    "bytes": 1089,
+    "sha256": "e8fa3146170bb1b3800d97c973d71956107033bf4d452597245f3982d04b00f6"
+  },
+  "chronospec_pkg/README.md": {
+    "bytes": 3364,
+    "sha256": "63ec6f89bf362643df754787be17dd66e64e58763fbfca18cb958a8a0bba67dd"
+  },
+  "chronospec_pkg/pyproject.toml": {
+    "bytes": 977,
+    "sha256": "305aab9ebcd0b2a7e5bf44188dd0c63fbb8bea7ef62c73aa74bd2d9f2f02a9d7"
+  },
+  "chronospec_pkg/src/chronospec/__init__.py": {
+    "bytes": 201,
+    "sha256": "0bfd9000ad5cfe13b3b7231931241e9f4da3ddc1843c9cda2fc3e27344f18204"
+  },
+  "chronospec_pkg/src/chronospec/constitution.py": {
+    "bytes": 6402,
+    "sha256": "2a92ecfa6613524a8684292cd840838e7b6906bb07e04704fb53e78ae5d40190"
+  },
+  "chronospec_pkg/src/chronospec/pl.py": {
+    "bytes": 1420,
+    "sha256": "6caa292e4fb16ee21826547106ea24192ce6a714a8e2dbaf83763fd2f908e01b"
+  },
+  "chronospec_pkg/src/chronospec/pp.py": {
+    "bytes": 7093,
+    "sha256": "0f75097bbbcb271f934595d5916aea65474cc3e1e63e459745d7362671ccd477"
+  },
+  "chronospec_pkg/src/chronospec/tl.py": {
+    "bytes": 48456,
+    "sha256": "a7de9eaa615765066ef2bbebdd38d55f4e3a5157245452cc14ae43a4c212ab0a"
+  },
+  "chronospec_pkg/tests/test_chronospec_v04.py": {
+    "bytes": 11750,
+    "sha256": "1206f38d3a9d48e64c32c4d94756affeef253a17c337cc16bf18c59ec1396125"
+  },
+  "chronospec_pkg/tests/test_gates_g1_g3.py": {
+    "bytes": 10171,
+    "sha256": "832fed8d8b9c24101a3a3c8f4407df8c2a001d6347a4db08e62ae7274a016812"
+  },
+  "chronospec_pkg/tests/test_v40_statistical_guarantees.py": {
+    "bytes": 11750,
+    "sha256": "1206f38d3a9d48e64c32c4d94756affeef253a17c337cc16bf18c59ec1396125"
+  },
+  "environment_tested.txt": {
+    "bytes": 291,
+    "sha256": "702ebe59dbe54c9acdbb143a17201e3afc1126c5d13d09db3e27c1f448e1eaa1"
+  },
+  "scripts/chronospec_v40_prototype.py": {
+    "bytes": 24862,
+    "sha256": "60875669d4fd4bf897f56fbac5e57e86bba469645c15fd1d994f259eac62e0cf"
+  },
+  "scripts/gate.py": {
+    "bytes": 4975,
+    "sha256": "7ef1b12d450b82907dd62d9c1b90eee0ae1af78ea43b6e772bdc6557f85d53ba"
+  },
+  "scripts/v32_01a2_fast_kidney_and_audit.py": {
+    "bytes": 17079,
+    "sha256": "d0d32b8e1c81150abe5e28829357f65c4cd86bca4c63789b0be8e1a7dbc73e9b"
+  },
+  "scripts/v32_01a_ingest_and_analyze_part1_cohorts.py": {
+    "bytes": 21886,
+    "sha256": "a1fd7f0c4f6b9733b131187be6ab42e6e0d1e225e05c421c65be65b6b8804164"
+  },
+  "scripts/v32_01b_ingest_gse247339.py": {
+    "bytes": 14588,
+    "sha256": "f22d47dfbba9389a859d26ce2591927a9f3fa44ea999693b3f1994cd9abf55fc"
+  },
+  "scripts/v32_01c_ingest_gse226207.py": {
+    "bytes": 9072,
+    "sha256": "3cad4c2607ae4ef31561b6b1deae4c5987c567220901f73d40f1a55c7b8a6401"
+  },
+  "scripts/v32_01d_ingest_human_gse209552.py": {
+    "bytes": 15332,
+    "sha256": "b417a415aa0a2f03c6b6b37601c4048ea57a4d23b30d48b086d7035a7c90a45e"
+  },
+  "scripts/v32_01e_method_benchmarks_and_calibration.py": {
+    "bytes": 22131,
+    "sha256": "c46fa06c46e3e0fa1c8474b19cfc894c0b509e22a4ba8c8a1614e92333046f51"
+  },
+  "scripts/v32_01f_ingest_3_cns_tissue_and_chronobbb.py": {
+    "bytes": 14851,
+    "sha256": "45f85657303054fd320d1d3a9c592d781a8dc4d369dbf30d89d12638a2db6da9"
+  },
+  "scripts/v32_01g_ingest_gse277487_and_gse269748.py": {
+    "bytes": 20239,
+    "sha256": "9efd2d5f314c9d32069f79d095c9e873b95f0d6d5fbc2cb0d187ab861af06b30"
+  },
+  "scripts/v32_02_benchmark_and_clinical_audit.py": {
+    "bytes": 33030,
+    "sha256": "25340e877fcff2515fd8550b93e4e4f60c99d6d1b5e0511a9ecbeb5c2b94989e"
+  },
+  "scripts/v32_02a_fetch_opentargets_leakfree_cache.py": {
+    "bytes": 11643,
+    "sha256": "b363395aee72f7416c72b88fd3e34b61f9e1a5ea0bdc32a3c83d3c009cc5c27c"
+  },
+  "scripts/v32_03_spillover_dynamics_and_human.py": {
+    "bytes": 21237,
+    "sha256": "037305c9dc726d9eb3e917221a46ea4868ab24f94ed81d25fc18b98d255db7d1"
+  },
+  "scripts/v32_04_perturbation_sri_and_chronobbb.py": {
+    "bytes": 14056,
+    "sha256": "7684213314731fd06cf497a8ce4ccdfbae33bc52e53b502d6f1f302d7b3efeda"
+  },
+  "scripts/v40_00_fix_gse180862_ingest.py": {
+    "bytes": 2793,
+    "sha256": "6eea3d5947a22522d3a79fd605a94ece6db871024a2b0e6c023da5b667771cdd"
+  },
+  "scripts/v40_01_resweep_all_12_cohorts.py": {
+    "bytes": 42394,
+    "sha256": "da009b770f1328ebd25777deac5bb17a34a53940eb02b6d1e592caadcf30f53e"
+  },
+  "scripts/v40_02_edger_real_cohorts.R": {
+    "bytes": 3936,
+    "sha256": "6b1f940f74afc4dd01524edd2988c2b6854ecb1faeca5c1bbc623c98fb86198a"
+  },
+  "scripts/v40_02_matched_benchmarks_and_clinical_audit.py": {
+    "bytes": 46925,
+    "sha256": "3c098fb9749540feef81db6128f9bc864f5cdc8a3afc3ed529726d07cdbae4c1"
+  },
+  "scripts/v40_03_causal_spillover_sri_and_pharmacology.py": {
+    "bytes": 29643,
+    "sha256": "aec0061028ae836282303f9ffb87fc77b6739baf20c1d35c3ccea74532723390"
+  },
+  "scripts/v40_run_edger_baselines.R": {
+    "bytes": 17556,
+    "sha256": "281ab5784b1b150ff4f836331a39a67fd61e44f260d670f455b0a378fb09c01b"
+  },
+  "scripts/v40_sim_benchmark_chronospec_vs_edger.py": {
+    "bytes": 50482,
+    "sha256": "b1d8adc0df52e24e7e62309768b43bff1afdded878d368caabaed98200cca10f"
+  },
+  "scripts/v42_00_prepare_plot_caches.py": {
+    "bytes": 13472,
+    "sha256": "459bf41bfc68bc23a770d2027172934001d5f50cae07d07c161195e0e9e9dfbb"
+  },
+  "scripts/v46_plot_fig1_fig2.py": {
+    "bytes": 36639,
+    "sha256": "0e29b6c527bf5d9237f0aec1d146ea1b55e8e849b27df02e72a75681cdc0d34a"
+  },
+  "scripts/v46_plot_fig3_fig4_fig5.py": {
+    "bytes": 49652,
+    "sha256": "4a13a07f7d840d9a558f6122de9e5a7dd8ed018bfb728625681453c7fa459e6e"
+  },
+  "scripts/v46_plot_graphical_abstract.py": {
+    "bytes": 18683,
+    "sha256": "072ddd7ca719009456309d3edaab9e1d29708209a031ae19ff54f404a699170d"
+  },
+  "scripts/v46_plot_supp_figs_s1_to_s6.py": {
+    "bytes": 49843,
+    "sha256": "20b22453b50232923306c8956705028db653f4b5d086eb41d8e328756c455ead"
+  },
+  "scripts/visual_tokens_v46.py": {
+    "bytes": 13988,
+    "sha256": "c5ff1b65226487c00b0bdd85c25fd2d9f6d5ee528facbf211940381d903265a8"
+  },
+  "tables/SimBenchmark_v40_Planted_DeltaTau_ByScenario.csv": {
+    "bytes": 93133,
+    "sha256": "9458b38248c16c625d06861225a1108e4a3c094ed7a26bf7822a7ede7d849acd"
+  },
+  "tables/SimBenchmark_v40_Planted_DeltaTau_Stratified.csv": {
+    "bytes": 467990,
+    "sha256": "d6602e2a6b68e59e03f8e6962c4be8e1fecbc6935765b3b756168517eeb69b38"
+  },
+  "tables/v40_ClinicalTrials_Full_PRISMA_Ledger.csv": {
+    "bytes": 172668,
+    "sha256": "a5e2b9a30b6ef6b030bdb64346db4908ca78164a1cc6bb8415bdf31a80f42ebf"
+  },
+  "tables/v40_ClinicalTrials_Target_Audit.csv": {
+    "bytes": 13125,
+    "sha256": "9880dc3760ea38682685152a33f6fd96974b4cb8eb2c961dfa5ab8ceb5bbed2c"
+  },
+  "tables/v40_Cohort_Atlas_12Cohorts_Summary.csv": {
+    "bytes": 13630,
+    "sha256": "c53c1de71857c96c69e5bd162912d050c11c535861c1facd90ac603ffb8f076c"
+  },
+  "tables/v40_Full_Ortholog_Target_Ranking_Ledger.csv": {
+    "bytes": 8801268,
+    "sha256": "6867e14b557c136e9926c604bfcc6a5725e9dbb9c4635e3388bf182278be9a6a"
+  },
+  "tables/v40_Gene_Longitudinal_Remodeling_Catalog.csv": {
+    "bytes": 19125322,
+    "sha256": "845b2c3c1cffc83ff72ede84d03e980481994b78ac1bb6755b25b61ee521fb7a"
+  },
+  "tables/v40_RealData_Subcluster_Invariance_Audit.csv": {
+    "bytes": 8277,
+    "sha256": "9699524c6ac59b54c87f47f76359501bdf41ae2c8c387ed9270dd6a1fe4fe487"
+  },
+  "tables/v40_Spillover_Causal_LOCO_and_Human.csv": {
+    "bytes": 4037,
+    "sha256": "ee994bd49e77ca366928a53268f9c41145b3420f3ebd6571ddd062ad7f1fc368"
+  },
+  "tables/v40_Table1_Target_ChronoBBB_Exemplars.csv": {
+    "bytes": 137013,
+    "sha256": "249d66a527f7ea2cdab98464926285d23f33915f3ac71cbcaf87310e79ee5c4e"
+  },
+  "tables/v40_Table2_Perturbation_SRI_Orthogonal.csv": {
+    "bytes": 8466,
+    "sha256": "cce3f1a2b2c6e3023b6094136cdd220c340358adc25c849a455025e9e6ae3d48"
+  },
+  "tables/v40_Table3_Matched_Translational_Benchmark.csv": {
+    "bytes": 103477,
+    "sha256": "eb504bee823f199c12f7e17cc46aa8ccafbdca4c0a29c8a44ce4beb2704ce3b7"
+  },
+  "tables/v40_TableS4_ChronoBBB_Sensitivity_Ledger.csv": {
+    "bytes": 5016,
+    "sha256": "81578e91ed7c50eb0b5baff016568bb4266cd3583e04cd730f168e173e6a7f83"
+  },
+  "verify_release.py": {
+    "bytes": 2430,
+    "sha256": "7332be7b093789bf5a9395549d23abd4dc69349bfff643fae5aeb1e9739358f0"
+  }
+}

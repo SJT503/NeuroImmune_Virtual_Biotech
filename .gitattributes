@@ -1,0 +1,2 @@
+# Preserve byte-level SHA256 provenance and prevent CRLF/LF conversion.
+* -text

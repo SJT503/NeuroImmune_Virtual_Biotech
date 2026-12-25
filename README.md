@@ -1,98 +1,50 @@
-# ChronoSpec (chronospec v0.4.0)
+# ChronoSpec v0.4.0
 
-Open-source scverse-compatible Empirical-Bayes Python package, reproducible benchmark & multi-cohort scripts, and derived source tables accompanying the manuscript:
+An open-source scverse-compatible Empirical-Bayes Python package and source-code archive accompanying *ChronoSpec resolves abundance-specificity decoupling and lineage swaps in acute brain injury* (Jiangtao Sheng, Xueer Liu, Runmin Lin, Qiaochu Sun, Xiaoxuan Chen, Kangsheng Li, and Weiqiang Chen).
 
-> **ChronoSpec resolves abundance-specificity decoupling and lineage swaps in acute brain injury**  
-> Jiangtao Sheng\*, Xueer Liu, Runmin Lin, Qiaochu Sun, Xiaoxuan Chen, Kangsheng Li, and Weiqiang Chen\*
+## Release scope and provenance
 
-This public repository mirrors **Data S1** (Data_S1_ChronoSpec_Software_v0.4.0.zip) and **Tables S1–S4** source CSV tables (	ables_v40/).
+This is the **public software, analysis scripts and 13 derived source tables**. The original public source snapshot is retained in Git history at [f579f7d](https://github.com/SJT503/NeuroImmune_Virtual_Biotech/tree/f579f7d59412a9448e8bea429204b65f88148b0f). This maintenance release restores the original runtime layout (scripts/ and tables/), preserves the frozen statistical source/table bytes, restores the operational gate interfaces and the v4.0 prototype code, supports Rscript discovery, clarifies dependencies and corrects a supplementary donor-timeline title and graphical-abstract layout. Statistical results and the Python package's scientific implementation are unchanged. Line endings are intentionally preserved with .gitattributes because the analysis preflights verify source-file SHA256 values. The original snapshot remains available; references to the former reproduction_scripts/ and tables_v40/ locations can use that pinned revision.
 
-## Software Metadata
+The public repository **does not contain the private frozen figure-replay inputs, human-derived intermediate files, or historic comparator ZIP** needed by the complete figure and reanalysis workflows. It is not a standalone raw-data-to-results archive. Contact the authors about access to the missing inputs; access and data-sharing requirements apply. Do not substitute empty/synthetic caches or disable assertions to force figure checks to pass.
 
-- **Project name:** ChronoSpec (chronospec)
-- **Archived version:** 0.4.0
-- **Project home page:** https://github.com/SJT503/NeuroImmune_Virtual_Biotech
-- **Operating system(s):** Platform-independent (Linux, macOS, Windows)
-- **Programming language:** Python 3.10 or higher (
-umpy, scipy, pandas, nndata, scverse ecosystem) and R 4.3+ (edgeR, limma, DESeq2, shr for baseline comparisons)
-- **License:** MIT License (LICENSE and chronospec_pkg/LICENSE)
+## Install and test the core package
 
-## Quick Installation & Unit Tests
+Python 3.10+ for the package, Python 3.11+ for figure scripts (tested environment: environment_tested.txt).
 
-`ash
-git clone https://github.com/SJT503/NeuroImmune_Virtual_Biotech.git
-cd NeuroImmune_Virtual_Biotech
-pip install -e ./chronospec_pkg
-pytest chronospec_pkg/tests
-`
+    python -m pip install -e "./chronospec_pkg[test]"
+    python -m pytest chronospec_pkg/tests/test_chronospec_v04.py chronospec_pkg/tests/test_gates_g1_g3.py -q
+    python verify_release.py
 
-## Public Datasets Analyzed (12 Public Transcriptomic Cohorts)
+The two historical compatibility test filenames contain identical test implementations; this command runs the 13 distinct tests. The source manifest verifies the public snapshot only.
 
-- **10 primary central nervous system (CNS) injury, *in vivo* drug perturbation, and human neurosurgical cohorts (NCBI GEO):** GSE180862, GSE247339, GSE226207, GSE269748, GSE277487, GSE209552, GSE167459, GSE330624, GSE319769, and GSE63808.
-- **2 external peripheral organ injury calibration cohorts (NCBI GEO):** GSE141259 (murine bleomycin lung injury scRNA-seq) and GSE139107 (murine renal ischemia-reperfusion snRNA-seq).
-- **Translational & pharmacological reference resources:** Open Targets Platform v4 (https://platform.opentargets.org), ClinicalTrials.gov (https://clinicaltrials.gov), and PubChem (https://pubchem.ncbi.nlm.nih.gov).
+## Figure replay
 
-## Complete Repository File Manifest (1:1 Match)
+    python -m pip install -e "./chronospec_pkg[render]"
+    python verify_release.py --replay-inputs
 
-### Root Files
-- .gitignore
-- LICENSE
-- README.md
+The replay preflight lists the precise missing relative inputs. Once the authorized, original frozen files have been placed at those locations, run:
 
-### 1. chronospec_pkg/ (12 files — Core Python Package 0.4.0 & Statistical Guarantee Unit Tests)
-- chronospec_pkg/.gitignore
-- chronospec_pkg/LICENSE
-- chronospec_pkg/README.md
-- chronospec_pkg/pyproject.toml
-- chronospec_pkg/src/chronospec/__init__.py
-- chronospec_pkg/src/chronospec/constitution.py
-- chronospec_pkg/src/chronospec/pl.py
-- chronospec_pkg/src/chronospec/pp.py
-- chronospec_pkg/src/chronospec/tl.py
-- chronospec_pkg/tests/test_chronospec_v04.py
-- chronospec_pkg/tests/test_gates_g1_g3.py
-- chronospec_pkg/tests/test_v40_statistical_guarantees.py
+    python scripts/v46_plot_fig1_fig2.py --check
+    python scripts/v46_plot_fig3_fig4_fig5.py --check
+    python scripts/v46_plot_supp_figs_s1_to_s6.py --check
+    python scripts/v46_plot_graphical_abstract.py
 
-### 2. 
-eproduction_scripts/ (26 files — 90,000-Trajectory Simulation, R edgeR Baselines, 12-Cohort Sweep, Translational Benchmarks & Publication Figures)
-- reproduction_scripts/gate.py
-- reproduction_scripts/v32_01a2_fast_kidney_and_audit.py
-- reproduction_scripts/v32_01a_ingest_and_analyze_part1_cohorts.py
-- reproduction_scripts/v32_01b_ingest_gse247339.py
-- reproduction_scripts/v32_01c_ingest_gse226207.py
-- reproduction_scripts/v32_01d_ingest_human_gse209552.py
-- reproduction_scripts/v32_01e_method_benchmarks_and_calibration.py
-- reproduction_scripts/v32_01f_ingest_3_cns_tissue_and_chronobbb.py
-- reproduction_scripts/v32_01g_ingest_gse277487_and_gse269748.py
-- reproduction_scripts/v32_02_benchmark_and_clinical_audit.py
-- reproduction_scripts/v32_02a_fetch_opentargets_leakfree_cache.py
-- reproduction_scripts/v32_03_spillover_dynamics_and_human.py
-- reproduction_scripts/v32_04_perturbation_sri_and_chronobbb.py
-- reproduction_scripts/v40_00_fix_gse180862_ingest.py
-- reproduction_scripts/v40_01_resweep_all_12_cohorts.py
-- reproduction_scripts/v40_02_edger_real_cohorts.R
-- reproduction_scripts/v40_02_matched_benchmarks_and_clinical_audit.py
-- reproduction_scripts/v40_03_causal_spillover_sri_and_pharmacology.py
-- reproduction_scripts/v40_run_edger_baselines.R
-- reproduction_scripts/v40_sim_benchmark_chronospec_vs_edger.py
-- reproduction_scripts/v42_00_prepare_plot_caches.py
-- reproduction_scripts/v46_plot_fig1_fig2.py
-- reproduction_scripts/v46_plot_fig3_fig4_fig5.py
-- reproduction_scripts/v46_plot_graphical_abstract.py
-- reproduction_scripts/v46_plot_supp_figs_s1_to_s6.py
-- reproduction_scripts/visual_tokens_v46.py
+Remove --check for figure rendering. Figure 3 still refits exemplars against frozen source values, and figure scripts retain their actual validation gates. A separate author-side replay with the original frozen inputs rendered all 12 figures successfully; that verified replay bundle is not publicly deposited here. The source-only public checkout cannot reproduce all figures by itself. The public code/source tables, private figure replay and complete raw-data regeneration are deliberately distinct validation levels.
 
-### 3. 	ables_v40/ (13 files — Source CSV Tables Underlying Main Tables 1–2, Supplemental Tables S1–S4 & Figures 1–5 / S1–S6)
-- tables_v40/SimBenchmark_v40_Planted_DeltaTau_ByScenario.csv
-- tables_v40/SimBenchmark_v40_Planted_DeltaTau_Stratified.csv
-- tables_v40/v40_ClinicalTrials_Full_PRISMA_Ledger.csv
-- tables_v40/v40_ClinicalTrials_Target_Audit.csv
-- tables_v40/v40_Cohort_Atlas_12Cohorts_Summary.csv
-- tables_v40/v40_Full_Ortholog_Target_Ranking_Ledger.csv
-- tables_v40/v40_Gene_Longitudinal_Remodeling_Catalog.csv
-- tables_v40/v40_RealData_Subcluster_Invariance_Audit.csv
-- tables_v40/v40_Spillover_Causal_LOCO_and_Human.csv
-- tables_v40/v40_Table1_Target_ChronoBBB_Exemplars.csv
-- tables_v40/v40_Table2_Perturbation_SRI_Orthogonal.csv
-- tables_v40/v40_Table3_Matched_Translational_Benchmark.csv
-- tables_v40/v40_TableS4_ChronoBBB_Sensitivity_Ledger.csv
+## Complete reanalysis
+
+The scripts require the original public GEO cohorts and their exact preprocessing/intermediate inputs, historical v0.3.2 comparator archive, R/Bioconductor (edgeR, limma, DESeq2, ashr, BiocParallel) and benchmark dependencies. Set RSCRIPT_EXE if Rscript is not on PATH. The full raw-data end-to-end rebuild has not been independently verified in this maintenance update.
+
+GEO CNS injury / perturbation / human cohorts: GSE180862, GSE247339, GSE226207, GSE269748, GSE277487, GSE209552, GSE167459, GSE330624, GSE319769 and GSE63808. External peripheral calibration: GSE141259, GSE139107. Translational reference sources: Open Targets Platform v4, ClinicalTrials.gov and PubChem.
+
+## File layout
+
+- chronospec_pkg/: package, MIT license and regression tests.
+- scripts/: simulations, ingestion, analysis and figure code (no private data).
+- tables/: 13 public derived CSV tables, byte-preserved from the original release source tables.
+- SOURCE_MANIFEST.json: SHA256 and size for the public source release, generated after all modifications.
+- environment_tested.txt: authors' tested figure-replay Python environment, not a universal lockfile.
+- LICENSE: MIT.
+
+The archived core package remains at version 0.4.0. This update is a reproducibility and packaging maintenance change, not a new scientific analysis.
